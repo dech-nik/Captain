@@ -154,12 +154,17 @@
     });
 
     ["en", "de"].forEach(function (code) {
-      var btn = document.getElementById("lang-" + code);
-      if (!btn) return;
+      var opt = document.getElementById("lang-" + code);
+      if (!opt) return;
       var active = code === lang;
-      btn.classList.toggle("is-active", active);
-      btn.setAttribute("aria-pressed", active ? "true" : "false");
+      opt.classList.toggle("is-active", active);
+      opt.setAttribute("aria-selected", active ? "true" : "false");
     });
+
+    var codeLabel = document.getElementById("lang-current-code");
+    if (codeLabel) {
+      codeLabel.textContent = lang.toUpperCase();
+    }
 
     try {
       localStorage.setItem(STORAGE_LANG_KEY, lang);
@@ -169,6 +174,21 @@
     selectArchScenario(currentArchScenario);
     updateCurrentSectionLabel();
     positionTocSlider();
+  }
+
+  function toggleLangMenu(forceState) {
+    var dd = document.getElementById("lang-dropdown");
+    var trigger = document.getElementById("lang-trigger");
+    if (!dd) return;
+    var shouldOpen =
+      typeof forceState === "boolean" ? forceState : !dd.classList.contains("is-open");
+    dd.classList.toggle("is-open", shouldOpen);
+    if (trigger) trigger.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
+  }
+
+  function selectLangOption(lang) {
+    setLang(lang);
+    toggleLangMenu(false);
   }
 
   /* ── Live GitHub Stars & Release Version ─────────────────────────── */
@@ -456,9 +476,9 @@
     });
   }
 
-  /* ── Interactive Nautical Chart & Radar Canvas (Header & Footer) ─── */
-  function initNauticalCanvas(canvas) {
-    var host = canvas.parentElement;
+  /* ── 01 – Signal Field (Fixed Typographic Wave Canvas for Header & Footer) ── */
+  function initSignalField(canvas) {
+    var host = canvas.closest("header, footer") || canvas.parentElement;
     var ctx = canvas.getContext("2d");
     if (!host || !ctx) return;
 
@@ -476,31 +496,32 @@
     var targetY = 0;
     var smoothX = 0;
     var smoothY = 0;
-    var reticleAngle = 0;
-    var lastRippleAt = 0;
 
-    var waypoints = [];
-    var ripples = [];
+    var pulses = [];
+    var cells = [];
 
-    function seedWaypoints() {
-      var count = Math.max(14, Math.min(28, Math.round(width / 54)));
-      waypoints = [];
-      for (var i = 0; i < count; i++) {
-        var frac = (i + 0.5) / count;
-        var baseX = frac * width + (Math.sin(i * 4.1) * 18);
-        var baseY = (0.18 + ((i * 37) % 64) / 100) * height;
-        waypoints.push({
-          baseX: baseX,
-          baseY: baseY,
-          x: baseX,
-          y: baseY,
-          phase: i * 1.13,
-          speed: 0.32 + (i % 5) * 0.08,
-          ampX: 5 + (i % 3) * 3,
-          ampY: 3 + (i % 4) * 1.8,
-          kind: i % 5 === 0 ? "helm" : i % 2 === 0 ? "emerald" : "sky",
-          radius: i % 5 === 0 ? 2.6 : 1.7
-        });
+    // Fixed editorial typographic glyph palette — never moves, only brightness & subtle tint vary
+    var GLYPHS = ["·", "·", "·", ":", "·", "–", "·", "+", "·", "·", "·", "×"];
+    var CELL_X = 16;
+    var CELL_Y = 16;
+
+    function buildGrid() {
+      cells = [];
+      var cols = Math.ceil(width / CELL_X) + 1;
+      var rows = Math.ceil(height / CELL_Y) + 1;
+      var offsetX = (width - (cols - 1) * CELL_X) * 0.5;
+      var offsetY = (height - (rows - 1) * CELL_Y) * 0.5;
+
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          var idx = (c * 5 + r * 7 + ((c * r) % 3)) % GLYPHS.length;
+          cells.push({
+            x: offsetX + c * CELL_X,
+            y: offsetY + r * CELL_Y,
+            glyph: GLYPHS[idx],
+            weight: GLYPHS[idx] === "+" || GLYPHS[idx] === "×" ? 1.05 : 1.0
+          });
+        }
       }
     }
 
@@ -516,295 +537,94 @@
         smoothX = targetX = width * 0.5;
         smoothY = targetY = height * 0.5;
       }
-      seedWaypoints();
+      buildGrid();
       draw(performance.now());
     }
 
-    function spawnRipple(x, y, maxRadius) {
-      ripples.push({
-        x: x,
-        y: y,
-        r: 6,
-        maxR: maxRadius || 120,
-        alpha: 0.55
-      });
-      if (ripples.length > 6) ripples.shift();
-    }
-
-    function drawStaticArcs(tSec) {
-      ctx.save();
-      ctx.lineWidth = 1;
-      // Subtle maritime compass arcs anchoring left & right edges
-      var leftX = width * 0.12;
-      var rightX = width * 0.88;
-      var cy = height * 0.5;
-      var drift = reducedMotion ? 0 : Math.sin(tSec * 0.35) * 0.08;
-
-      ctx.strokeStyle = "rgba(52, 211, 153, 0.09)";
-      ctx.beginPath();
-      ctx.arc(leftX, cy, Math.max(height * 1.15, 78), -0.9 + drift, 0.9 + drift);
-      ctx.stroke();
-
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
-      ctx.setLineDash([4, 6]);
-      ctx.beginPath();
-      ctx.arc(leftX, cy, Math.max(height * 1.65, 118), -0.7 - drift, 0.7 - drift);
-      ctx.stroke();
-
-      ctx.setLineDash([]);
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.09)";
-      ctx.beginPath();
-      ctx.arc(rightX, cy, Math.max(height * 1.25, 86), Math.PI - 0.85 - drift, Math.PI + 0.85 - drift);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawGrid() {
-      var step = 32;
-      ctx.save();
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = "rgba(52, 211, 153, 0.048)";
-      ctx.beginPath();
-      for (var gx = step; gx < width; gx += step) {
-        ctx.moveTo(gx + 0.5, 0);
-        ctx.lineTo(gx + 0.5, height);
-      }
-      for (var gy = step; gy < height; gy += step) {
-        ctx.moveTo(0, gy + 0.5);
-        ctx.lineTo(width, gy + 0.5);
-      }
-      ctx.stroke();
-
-      // Reactive chart intersections around cursor
-      if (hoverAlpha > 0.01) {
-        var reach = 195;
-        var minX = Math.max(step, Math.floor((smoothX - reach) / step) * step);
-        var maxX = Math.min(width - step, Math.ceil((smoothX + reach) / step) * step);
-        var minY = Math.max(0, Math.floor((smoothY - reach) / step) * step);
-        var maxY = Math.min(height, Math.ceil((smoothY + reach) / step) * step);
-
-        for (var x = minX; x <= maxX; x += step) {
-          for (var y = minY; y <= maxY; y += step) {
-            var dx = x - smoothX;
-            var dy = y - smoothY;
-            var dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < reach) {
-              var intensity = (1 - dist / reach) * hoverAlpha;
-              var crossSize = 2.2 + intensity * 2.2;
-              ctx.strokeStyle =
-                dist < reach * 0.5
-                  ? "rgba(52, 211, 153, " + (intensity * 0.52).toFixed(3) + ")"
-                  : "rgba(56, 189, 248, " + (intensity * 0.36).toFixed(3) + ")";
-              ctx.beginPath();
-              ctx.moveTo(x - crossSize, y + 0.5);
-              ctx.lineTo(x + crossSize, y + 0.5);
-              ctx.moveTo(x + 0.5, y - crossSize);
-              ctx.lineTo(x + 0.5, y + crossSize);
-              ctx.stroke();
-            }
-          }
-        }
-      }
-      ctx.restore();
+    function spawnPulse(x, y, now) {
+      pulses.push({ x: x, y: y, born: now });
+      if (pulses.length > 3) pulses.shift();
     }
 
     function draw(now) {
       var tSec = now * 0.001;
       ctx.clearRect(0, 0, width, height);
 
-      // Ease cursor & hover alpha
+      // Smooth pointer tracking (shapes the signal, never moves symbols)
       var targetAlpha = pointerActive ? 1 : 0;
-      hoverAlpha += (targetAlpha - hoverAlpha) * (pointerActive ? 0.16 : 0.07);
-      var prevX = smoothX;
-      var prevY = smoothY;
-      smoothX += (targetX - smoothX) * 0.16;
-      smoothY += (targetY - smoothY) * 0.16;
-      var vx = smoothX - prevX;
-      var vy = smoothY - prevY;
-      var speed = Math.sqrt(vx * vx + vy * vy);
-      reticleAngle += 0.012 + Math.min(speed * 0.015, 0.08);
+      hoverAlpha += (targetAlpha - hoverAlpha) * (pointerActive ? 0.12 : 0.055);
+      smoothX += (targetX - smoothX) * 0.14;
+      smoothY += (targetY - smoothY) * 0.14;
 
-      drawStaticArcs(tSec);
-      drawGrid();
-
-      // Atmospheric cursor beacon glow
-      if (hoverAlpha > 0.01) {
-        var glow = ctx.createRadialGradient(smoothX, smoothY, 4, smoothX, smoothY, 175);
-        glow.addColorStop(0, "rgba(16, 185, 129, " + (0.22 * hoverAlpha).toFixed(3) + ")");
-        glow.addColorStop(0.45, "rgba(14, 165, 233, " + (0.10 * hoverAlpha).toFixed(3) + ")");
-        glow.addColorStop(1, "rgba(14, 165, 233, 0)");
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, width, height);
+      // Prune completed brightness pulses
+      for (var p = pulses.length - 1; p >= 0; p--) {
+        if (now - pulses[p].born > 1400) {
+          pulses.splice(p, 1);
+        }
       }
 
-      // Update waypoints along calm maritime currents
-      for (var i = 0; i < waypoints.length; i++) {
-        var wp = waypoints[i];
-        var waveX = reducedMotion ? 0 : Math.sin(tSec * wp.speed + wp.phase) * wp.ampX;
-        var waveY = reducedMotion ? 0 : Math.cos(tSec * wp.speed * 0.85 + wp.phase) * wp.ampY;
-        var x = wp.baseX + waveX;
-        var y = wp.baseY + waveY;
+      ctx.font = '500 10.5px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
 
-        // Subtle magnetic lean toward cursor
-        if (hoverAlpha > 0.02) {
-          var mdx = smoothX - x;
-          var mdy = smoothY - y;
-          var mdist = Math.sqrt(mdx * mdx + mdy * mdy);
-          if (mdist > 8 && mdist < 150) {
-            var pull = (1 - mdist / 150) * 6 * hoverAlpha;
-            x += (mdx / mdist) * pull;
-            y += (mdy / mdist) * pull;
+      var invTwoSigmaSq = 1 / (2 * 112 * 112);
+
+      for (var i = 0; i < cells.length; i++) {
+        var cell = cells[i];
+        var x = cell.x;
+        var y = cell.y;
+
+        // Ambient abstract propagating signal wave across fixed symbols
+        var carrier = Math.sin(x * 0.017 - tSec * 0.9 + Math.sin(y * 0.055 + tSec * 0.28) * 0.85);
+        var harmonic = Math.sin(x * 0.0075 + y * 0.035 - tSec * 0.42);
+        var rawAmbient = 0.5 + 0.34 * carrier + 0.16 * harmonic;
+        var ambient = Math.pow(Math.max(0, rawAmbient), 2.15) * 0.23;
+
+        // Cursor influence: modulates ONLY local signal intensity and wavefront shape
+        var mouseBoost = 0;
+        var colorPhase = harmonic * 0.5 + 0.5;
+        if (hoverAlpha > 0.006) {
+          var dx = x - smoothX;
+          var dy = (y - smoothY) * 1.45; // gentle horizontal lens matching banner aspect
+          var distSq = dx * dx + dy * dy;
+          if (distSq < 95000) {
+            var envelope = Math.exp(-distSq * invTwoSigmaSq) * hoverAlpha;
+            var dist = Math.sqrt(distSq);
+            // Sculpt the wave shape softly around the cursor
+            var shapedWave = 0.58 + 0.42 * Math.sin(dist * 0.052 - tSec * 2.15 + carrier * 0.9);
+            mouseBoost = envelope * shapedWave * 0.54;
+            colorPhase = Math.min(1, Math.max(0, 0.5 + 0.5 * Math.cos(dist * 0.032 - tSec * 1.3)));
           }
         }
-        wp.x = x;
-        wp.y = y;
-      }
 
-      // Subtle shipping-lane links between nearby waypoints
-      ctx.save();
-      ctx.lineWidth = 1;
-      for (var a = 0; a < waypoints.length; a++) {
-        var wa = waypoints[a];
-        for (var b = a + 1; b < waypoints.length; b++) {
-          var wb = waypoints[b];
-          var ldx = wa.x - wb.x;
-          var ldy = wa.y - wb.y;
-          var ldist = Math.sqrt(ldx * ldx + ldy * ldy);
-          if (ldist < 105) {
-            var midX = (wa.x + wb.x) * 0.5;
-            var midY = (wa.y + wb.y) * 0.5;
-            var cdist = Math.sqrt((midX - smoothX) * (midX - smoothX) + (midY - smoothY) * (midY - smoothY));
-            var boost = hoverAlpha > 0.01 && cdist < 180 ? (1 - cdist / 180) * hoverAlpha * 0.22 : 0;
-            var lineAlpha = (1 - ldist / 105) * 0.09 + boost;
-            ctx.strokeStyle = "rgba(56, 189, 248, " + lineAlpha.toFixed(3) + ")";
-            ctx.beginPath();
-            ctx.moveTo(wa.x, wa.y);
-            ctx.lineTo(wb.x, wb.y);
-            ctx.stroke();
+        // Click-triggered brightness-only travelling wave pulse
+        var pulseBoost = 0;
+        for (var k = 0; k < pulses.length; k++) {
+          var age = (now - pulses[k].born) * 0.001;
+          var waveFront = age * 230;
+          var pd = Math.hypot(x - pulses[k].x, (y - pulses[k].y) * 1.35);
+          var band = Math.abs(pd - waveFront);
+          if (band < 46) {
+            var decay = Math.max(0, 1 - age / 1.4);
+            var crest = Math.cos((band / 46) * (Math.PI * 0.5));
+            pulseBoost += crest * crest * decay * 0.38;
           }
         }
-      }
-      ctx.restore();
 
-      // Dynamic radar sightlines & glowing waypoints
-      var sightReach = 175;
-      for (var j = 0; j < waypoints.length; j++) {
-        var node = waypoints[j];
-        var ndx = node.x - smoothX;
-        var ndy = node.y - smoothY;
-        var ndist = Math.sqrt(ndx * ndx + ndy * ndy);
-        var prox = hoverAlpha > 0.01 && ndist < sightReach ? (1 - ndist / sightReach) * hoverAlpha : 0;
+        var alpha = Math.min(0.82, (0.048 + ambient + mouseBoost + pulseBoost) * cell.weight);
 
-        if (prox > 0.02) {
-          ctx.save();
-          ctx.lineWidth = 1;
-          ctx.strokeStyle =
-            node.kind === "sky"
-              ? "rgba(56, 189, 248, " + (prox * 0.42).toFixed(3) + ")"
-              : "rgba(52, 211, 153, " + (prox * 0.48).toFixed(3) + ")";
-          ctx.beginPath();
-          ctx.moveTo(smoothX, smoothY);
-          ctx.lineTo(node.x, node.y);
-          ctx.stroke();
-          ctx.restore();
-        }
+        // Very, very subtle color dynamics: cool neutral slate at rest, whisper of emerald/sky at signal peaks
+        var tint = Math.max(0, Math.min(1, (alpha - 0.18) / 0.52)) * 0.52;
+        var targetR = colorPhase > 0.5 ? 52 : 56;
+        var targetG = colorPhase > 0.5 ? 211 : 189;
+        var targetB = colorPhase > 0.5 ? 153 : 248;
 
-        // Draw waypoint marker
-        var baseA = 0.22 + prox * 0.72;
-        ctx.save();
-        if (node.kind === "helm") {
-          ctx.strokeStyle = "rgba(52, 211, 153, " + baseA.toFixed(3) + ")";
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.arc(node.x, node.y, node.radius + prox * 2.2, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.fillStyle = "rgba(110, 231, 183, " + Math.min(1, baseA + 0.15).toFixed(3) + ")";
-          ctx.beginPath();
-          ctx.arc(node.x, node.y, 1.1, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.fillStyle =
-            node.kind === "sky"
-              ? "rgba(56, 189, 248, " + baseA.toFixed(3) + ")"
-              : "rgba(52, 211, 153, " + baseA.toFixed(3) + ")";
-          ctx.beginPath();
-          ctx.arc(node.x, node.y, node.radius + prox * 1.1, 0, Math.PI * 2);
-          ctx.fill();
-          if (prox > 0.35) {
-            ctx.strokeStyle = "rgba(110, 231, 183, " + ((prox - 0.35) * 0.6).toFixed(3) + ")";
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.arc(node.x, node.y, node.radius + 4 + prox * 2, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-        }
-        ctx.restore();
-      }
+        var rCol = Math.round(196 + (targetR - 196) * tint);
+        var gCol = Math.round(204 + (targetG - 204) * tint);
+        var bCol = Math.round(212 + (targetB - 212) * tint);
 
-      // Cursor compass-radar reticle
-      if (hoverAlpha > 0.02) {
-        ctx.save();
-        ctx.translate(smoothX, smoothY);
-
-        // Sweeping emerald sonar wedge
-        ctx.save();
-        ctx.rotate(reticleAngle);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.arc(0, 0, 32, -0.35, 0.35);
-        ctx.closePath();
-        var wedgeGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, 32);
-        wedgeGrad.addColorStop(0, "rgba(52, 211, 153, " + (0.24 * hoverAlpha).toFixed(3) + ")");
-        wedgeGrad.addColorStop(1, "rgba(52, 211, 153, 0)");
-        ctx.fillStyle = wedgeGrad;
-        ctx.fill();
-
-        // Outer dashed bearing ring
-        ctx.strokeStyle = "rgba(52, 211, 153, " + (0.34 * hoverAlpha).toFixed(3) + ")";
-        ctx.lineWidth = 1;
-        ctx.setLineDash([4, 5]);
-        ctx.beginPath();
-        ctx.arc(0, 0, 32, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-
-        // Inner precision reticle + cardinal ticks
-        ctx.strokeStyle = "rgba(125, 211, 252, " + (0.45 * hoverAlpha).toFixed(3) + ")";
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(0, 0, 11, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(-16, 0);
-        ctx.lineTo(-11, 0);
-        ctx.moveTo(11, 0);
-        ctx.lineTo(16, 0);
-        ctx.moveTo(0, -16);
-        ctx.lineTo(0, -11);
-        ctx.moveTo(0, 11);
-        ctx.lineTo(0, 16);
-        ctx.stroke();
-
-        ctx.restore();
-      }
-
-      // Expanding sonar ping ripples
-      for (var r = ripples.length - 1; r >= 0; r--) {
-        var rp = ripples[r];
-        rp.r += 2.6;
-        rp.alpha *= 0.945;
-        if (rp.r >= rp.maxR || rp.alpha < 0.015) {
-          ripples.splice(r, 1);
-          continue;
-        }
-        ctx.save();
-        ctx.strokeStyle = "rgba(52, 211, 153, " + rp.alpha.toFixed(3) + ")";
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
+        ctx.fillStyle = "rgba(" + rCol + "," + gCol + "," + bCol + "," + alpha.toFixed(3) + ")";
+        ctx.fillText(cell.glyph, x, y);
       }
     }
 
@@ -841,16 +661,7 @@
       targetX = nx;
       targetY = ny;
       pointerActive = true;
-
-      var now = performance.now();
-      if (!reducedMotion && now - lastRippleAt > 650) {
-        var moved = Math.hypot(nx - smoothX, ny - smoothY);
-        if (moved > 34) {
-          spawnRipple(nx, ny, 96);
-          lastRippleAt = now;
-        }
-      }
-      if (reducedMotion) draw(now);
+      if (reducedMotion) draw(performance.now());
     });
 
     host.addEventListener("pointerleave", function () {
@@ -861,7 +672,7 @@
     host.addEventListener("pointerdown", function (e) {
       if (reducedMotion) return;
       var rect = host.getBoundingClientRect();
-      spawnRipple(e.clientX - rect.left, e.clientY - rect.top, 145);
+      spawnPulse(e.clientX - rect.left, e.clientY - rect.top, performance.now());
     });
 
     if (window.ResizeObserver) {
@@ -886,9 +697,9 @@
     start();
   }
 
-  function initNauticalCanvases() {
-    document.querySelectorAll("[data-nautical-canvas]").forEach(function (canvas) {
-      initNauticalCanvas(canvas);
+  function initSignalFields() {
+    document.querySelectorAll("[data-signal-canvas]").forEach(function (canvas) {
+      initSignalField(canvas);
     });
   }
 
@@ -1054,6 +865,8 @@
 
   /* ── Exports & Bootstrapping ─────────────────────────────────────── */
   window.setLang = setLang;
+  window.toggleLangMenu = toggleLangMenu;
+  window.selectLangOption = selectLangOption;
   window.switchInstallTab = switchInstallTab;
   window.copyCode = copyCode;
   window.copyAnchor = copyAnchor;
@@ -1080,7 +893,7 @@
     switchInstallTab(detectOS());
     updateScrollProgress();
     loadGitHubStats();
-    initNauticalCanvases();
+    initSignalFields();
 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", function () {
@@ -1091,6 +904,17 @@
     document.addEventListener("click", function (e) {
       var subbar = document.getElementById("progress-subbar");
       if (subbar && subbar.classList.contains("is-open") && !subbar.contains(e.target)) {
+        toggleMobileDrawer(false);
+      }
+      var langDd = document.getElementById("lang-dropdown");
+      if (langDd && langDd.classList.contains("is-open") && !langDd.contains(e.target)) {
+        toggleLangMenu(false);
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        toggleLangMenu(false);
         toggleMobileDrawer(false);
       }
     });
