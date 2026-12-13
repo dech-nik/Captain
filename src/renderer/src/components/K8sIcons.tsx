@@ -233,6 +233,15 @@ export const ResourceCategoryIcon: React.FC<{
           <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
         </svg>
       )
+    case 'database':
+      return (
+        <svg {...common}>
+          <ellipse cx="12" cy="5" rx="8" ry="3" />
+          <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+          <path d="M4 10c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+          <path d="M4 15c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+        </svg>
+      )
     default:
       return (
         <svg {...common}>
