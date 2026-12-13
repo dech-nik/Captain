@@ -1616,6 +1616,71 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
   }
 }
 
+const MOUNT_ONLY_RESOURCE_PARAMS = [
+  'search',
+  'regex',
+  'filters',
+  'problems',
+  'showInactive',
+  'labels',
+  'ownerKind',
+  'ownerName',
+  'tab'
+] as const
+
+const MOUNT_ONLY_TOPOLOGY_PARAMS = ['mode', 'group'] as const
+const MOUNT_ONLY_TIMELINE_PARAMS = ['view', 'filter', 'time'] as const
+
+function hasDifferingParams(
+  a: URLSearchParams,
+  b: URLSearchParams,
+  keys: readonly string[]
+): boolean {
+  return keys.some((key) => (a.get(key) || '') !== (b.get(key) || ''))
+}
+
+/**
+ * Determines whether navigating between two Radar routes requires a clean `loadURL` instead of
+ * in-place `history.pushState` + `PopStateEvent`.
+ *
+ * Several Radar views read specific URL query parameters only on component mount (e.g. topology
+ * `mode`/`group`, resource table `search`/`filters`/`labels`/`tab`, and timeline `view`/`filter`/
+ * `time`). Navigating between two routes inside the same mounted view with differing mount-only
+ * params requires a clean load so Radar initializes the exact saved state instead of overwriting
+ * the URL with stale React state.
+ */
+export function needsHardReloadForNavigation(
+  currentRoutePath: string,
+  targetRoutePath: string
+): boolean {
+  const from = new URL(normalizeRadarRoutePath(currentRoutePath), 'http://radar.local')
+  const to = new URL(normalizeRadarRoutePath(targetRoutePath), 'http://radar.local')
+
+  const fromRoot = (from.pathname.replace(/^\//, '').split('/')[0] || '').toLowerCase()
+  const toRoot = (to.pathname.replace(/^\//, '').split('/')[0] || '').toLowerCase()
+
+  if (toRoot === 'topology') {
+    // Topology mode/grouping live in Radar's root App state (only initialized on full page mount)
+    if (
+      to.searchParams.has('mode') ||
+      to.searchParams.has('group') ||
+      (fromRoot === 'topology' &&
+        hasDifferingParams(from.searchParams, to.searchParams, MOUNT_ONLY_TOPOLOGY_PARAMS))
+    ) {
+      return true
+    }
+  }
+
+  if (toRoot === 'resources' && fromRoot === 'resources') {
+    return hasDifferingParams(from.searchParams, to.searchParams, MOUNT_ONLY_RESOURCE_PARAMS)
+  }
+
+  if (toRoot === 'timeline' && fromRoot === 'timeline') {
+    return hasDifferingParams(from.searchParams, to.searchParams, MOUNT_ONLY_TIMELINE_PARAMS)
+  }
+
+  return false
+}
 export function deriveClusterDisplayName(
   contextName: string,
   contexts: ContextSummary[]

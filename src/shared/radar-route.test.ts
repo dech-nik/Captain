@@ -3,6 +3,7 @@ import {
   buildWorkspaceViewRef,
   getViewPrimaryLabel,
   isSameWorkspaceDestination,
+  needsHardReloadForNavigation,
   normalizeRadarRoutePath,
   parseRadarRoute
 } from './radar-route'
@@ -273,6 +274,22 @@ describe('radar-route hierarchy parser & view builder', () => {
     const unknownNetCrd = parseRadarRoute('/resources/customroutes?apiGroup=custom.networking.example.io')
     expect(unknownNetCrd.category).toBe('network')
     expect(unknownNetCrd.kindName).toBe('Customroutes')
+  })
+  it('detects when navigation needs a clean loadURL vs in-place pushState', () => {
+    expect(needsHardReloadForNavigation('/resources/pods', '/resources/ingresses')).toBe(false)
+    expect(
+      needsHardReloadForNavigation('/resources/ingresses', '/resources/ingresses?resource=edge/web')
+    ).toBe(false)
+    expect(needsHardReloadForNavigation('/', '/topology')).toBe(false)
+    expect(needsHardReloadForNavigation('/resources/pods', '/topology?mode=traffic')).toBe(true)
+    expect(needsHardReloadForNavigation('/topology?mode=traffic', '/topology')).toBe(true)
+    expect(
+      needsHardReloadForNavigation('/resources/pods', '/resources/ingresses?search=api&filters=status:ready')
+    ).toBe(true)
+    expect(
+      needsHardReloadForNavigation('/timeline?view=list', '/timeline?view=swimlane&time=1h')
+    ).toBe(true)
+    expect(needsHardReloadForNavigation('/home', '/timeline?view=swimlane')).toBe(false)
   })
   it('builds WorkspaceViewRef with Teleport cluster display names and compares destinations', () => {
     const view = buildWorkspaceViewRef({
