@@ -148,6 +148,7 @@ export type ViewResourceCategory =
   | 'capacity'
   | 'checks'
   | 'database'
+  | 'compare'
   | 'crd'
 
 export interface WorkspaceViewRef {
