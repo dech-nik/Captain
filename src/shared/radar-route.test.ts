@@ -136,7 +136,7 @@ describe('radar-route hierarchy parser & view builder', () => {
     expect(gitops.namespaces).toEqual(['argocd'])
 
     const crd = parseRadarRoute('/resources/certificates?apiGroup=cert-manager.io', 'Certificates · Radar')
-    expect(crd.category).toBe('crd')
+    expect(crd.category).toBe('config')
     expect(crd.kindName).toBe('Certificates')
   })
 

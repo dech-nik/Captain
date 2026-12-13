@@ -445,6 +445,174 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
     singular: 'DisruptionBudget',
     pluralLabel: 'DisruptionBudgets'
   },
+  priorityclasses: {
+    category: 'config',
+    singular: 'PriorityClass',
+    pluralLabel: 'PriorityClasses',
+    clusterScoped: true
+  },
+  runtimeclasses: {
+    category: 'config',
+    singular: 'RuntimeClass',
+    pluralLabel: 'RuntimeClasses',
+    clusterScoped: true
+  },
+  leases: {
+    category: 'config',
+    singular: 'Lease',
+    pluralLabel: 'Leases'
+  },
+  mutatingwebhookconfigurations: {
+    category: 'config',
+    singular: 'MutatingWebhook',
+    pluralLabel: 'MutatingWebhooks',
+    clusterScoped: true
+  },
+  validatingwebhookconfigurations: {
+    category: 'config',
+    singular: 'ValidatingWebhook',
+    pluralLabel: 'ValidatingWebhooks',
+    clusterScoped: true
+  },
+  validatingadmissionpolicies: {
+    category: 'config',
+    singular: 'AdmissionPolicy',
+    pluralLabel: 'AdmissionPolicies',
+    clusterScoped: true
+  },
+  validatingadmissionpolicybindings: {
+    category: 'config',
+    singular: 'AdmissionPolicyBinding',
+    pluralLabel: 'AdmissionPolicyBindings',
+    clusterScoped: true
+  },
+  certificatesigningrequests: {
+    category: 'config',
+    singular: 'CertificateSigningRequest',
+    pluralLabel: 'CertificateSigningRequests',
+    clusterScoped: true
+  },
+  flowschemas: {
+    category: 'config',
+    singular: 'FlowSchema',
+    pluralLabel: 'FlowSchemas',
+    clusterScoped: true
+  },
+  prioritylevelconfigurations: {
+    category: 'config',
+    singular: 'PriorityLevelConfiguration',
+    pluralLabel: 'PriorityLevelConfigurations',
+    clusterScoped: true
+  },
+  apiservices: {
+    category: 'config',
+    singular: 'APIService',
+    pluralLabel: 'APIServices',
+    clusterScoped: true
+  },
+  deviceclasses: {
+    category: 'config',
+    singular: 'DeviceClass',
+    pluralLabel: 'DeviceClasses',
+    clusterScoped: true
+  },
+  resourceclaims: {
+    category: 'config',
+    singular: 'ResourceClaim',
+    pluralLabel: 'ResourceClaims'
+  },
+  resourceclaimtemplates: {
+    category: 'config',
+    singular: 'ResourceClaimTemplate',
+    pluralLabel: 'ResourceClaimTemplates'
+  },
+  resourceslices: {
+    category: 'config',
+    singular: 'ResourceSlice',
+    pluralLabel: 'ResourceSlices',
+    clusterScoped: true
+  },
+  certificates: {
+    category: 'config',
+    singular: 'Certificate',
+    pluralLabel: 'Certificates'
+  },
+  certificaterequests: {
+    category: 'config',
+    singular: 'CertificateRequest',
+    pluralLabel: 'CertificateRequests'
+  },
+  issuers: {
+    category: 'config',
+    singular: 'Issuer',
+    pluralLabel: 'Issuers'
+  },
+  clusterissuers: {
+    category: 'config',
+    singular: 'ClusterIssuer',
+    pluralLabel: 'ClusterIssuers',
+    clusterScoped: true
+  },
+  orders: {
+    category: 'config',
+    singular: 'Order',
+    pluralLabel: 'Orders'
+  },
+  challenges: {
+    category: 'config',
+    singular: 'Challenge',
+    pluralLabel: 'Challenges'
+  },
+  externalsecrets: {
+    category: 'config',
+    singular: 'ExternalSecret',
+    pluralLabel: 'ExternalSecrets'
+  },
+  secretstores: {
+    category: 'config',
+    singular: 'SecretStore',
+    pluralLabel: 'SecretStores'
+  },
+  clustersecretstores: {
+    category: 'config',
+    singular: 'ClusterSecretStore',
+    pluralLabel: 'ClusterSecretStores',
+    clusterScoped: true
+  },
+  pushsecrets: {
+    category: 'config',
+    singular: 'PushSecret',
+    pluralLabel: 'PushSecrets'
+  },
+  sealedsecrets: {
+    category: 'config',
+    singular: 'SealedSecret',
+    pluralLabel: 'SealedSecrets'
+  },
+  clusterpolicies: {
+    category: 'config',
+    singular: 'ClusterPolicy',
+    pluralLabel: 'ClusterPolicies',
+    clusterScoped: true
+  },
+  policies: {
+    category: 'config',
+    singular: 'Policy',
+    pluralLabel: 'Policies'
+  },
+  policyreports: {
+    category: 'config',
+    singular: 'PolicyReport',
+    pluralLabel: 'PolicyReports'
+  },
+  clusterpolicyreports: {
+    category: 'config',
+    singular: 'ClusterPolicyReport',
+    pluralLabel: 'ClusterPolicyReports',
+    clusterScoped: true
+  },
+
+  // Storage & Snapshots
   persistentvolumeclaims: {
     category: 'storage',
     singular: 'VolumeClaim',
