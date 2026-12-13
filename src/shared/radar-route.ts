@@ -636,6 +636,62 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
     pluralLabel: 'VolumeAttachments',
     clusterScoped: true
   },
+  volumesnapshots: {
+    category: 'storage',
+    singular: 'VolumeSnapshot',
+    pluralLabel: 'VolumeSnapshots'
+  },
+  volumesnapshotcontents: {
+    category: 'storage',
+    singular: 'VolumeSnapshotContent',
+    pluralLabel: 'VolumeSnapshotContents',
+    clusterScoped: true
+  },
+  volumesnapshotclasses: {
+    category: 'storage',
+    singular: 'VolumeSnapshotClass',
+    pluralLabel: 'VolumeSnapshotClasses',
+    clusterScoped: true
+  },
+  csidrivers: {
+    category: 'storage',
+    singular: 'CSIDriver',
+    pluralLabel: 'CSIDrivers',
+    clusterScoped: true
+  },
+  csinodes: {
+    category: 'storage',
+    singular: 'CSINode',
+    pluralLabel: 'CSINodes',
+    clusterScoped: true
+  },
+  csistoragecapacities: {
+    category: 'storage',
+    singular: 'CSIStorageCapacity',
+    pluralLabel: 'CSIStorageCapacities'
+  },
+  backups: {
+    category: 'storage',
+    singular: 'Backup',
+    pluralLabel: 'Backups'
+  },
+  restores: {
+    category: 'storage',
+    singular: 'Restore',
+    pluralLabel: 'Restores'
+  },
+  schedules: {
+    category: 'storage',
+    singular: 'Schedule',
+    pluralLabel: 'Schedules'
+  },
+  backupstoragelocations: {
+    category: 'storage',
+    singular: 'BackupStorageLocation',
+    pluralLabel: 'BackupStorageLocations'
+  },
+
+  // Nodes, Karpenter & Cluster Infrastructure
   nodes: {
     category: 'nodes',
     singular: 'Node',
