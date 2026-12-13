@@ -742,40 +742,82 @@ chmod +x Captain-1.2.0.AppImage
             </div>
 
             <div class="arch-diagram-wrap">
-              <svg class="arch-svg" viewBox="0 0 680 144" fill="none" role="img" aria-label="Captain local proxy architecture diagram">
+              <svg class="arch-svg" viewBox="0 0 700 198" fill="none" role="img" aria-label="Captain local proxy architecture diagram">
                 <!-- Left Node: Embedded Radar UI -->
-                <rect x="10" y="20" width="164" height="68" rx="10" fill="#ffffff" stroke="#bae6fd" stroke-width="1.5" />
-                <circle cx="30" cy="43" r="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5" />
-                <text x="44" y="47" fill="#0f172a" font-size="13" font-weight="700" font-family="system-ui, sans-serif">Radar UI</text>
-                <text x="24" y="70" fill="#64748b" font-size="11" font-family="ui-monospace, monospace">radar / kubectl-radar</text>
+                <g id="arch-radar-group">
+                  <rect id="arch-node-radar" x="12" y="24" width="160" height="72" rx="11" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.75" />
+                  <circle cx="31" cy="48" r="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6" />
+                  <circle cx="31" cy="48" r="2" fill="#0284c7" />
+                  <text x="45" y="52" fill="#0f172a" font-size="13" font-weight="700" font-family="system-ui, sans-serif">Radar UI</text>
+                  <text x="24" y="76" fill="#64748b" font-size="10.5" font-family="ui-monospace, monospace">radar / kubectl-radar</text>
+                </g>
 
-                <!-- Link 1: Radar <-> Proxy -->
-                <line id="arch-link-1" x1="174" y1="54" x2="252" y2="54" stroke="#059669" stroke-width="2.5" stroke-linecap="round" />
-                <polygon id="arch-arrow-1" points="246,49 254,54 246,59" fill="#059669" />
-                <text x="213" y="44" text-anchor="middle" fill="#64748b" font-size="10" font-family="ui-monospace, monospace">127.0.0.1</text>
+                <!-- Link 1: Radar UI <-> k8s-proxy -->
+                <text id="arch-l1-top-text" x="218" y="34" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600" font-family="ui-monospace, monospace">127.0.0.1 TLS</text>
+                <!-- Forward Request Arrow (Radar -> Proxy) -->
+                <line id="arch-l1-req" x1="176" y1="46" x2="255" y2="46" stroke="#059669" stroke-width="2.4" stroke-linecap="round" />
+                <polygon id="arch-a1-req" points="250,41 261,46 250,51" fill="#059669" />
+                <!-- Return Response Arrow (Proxy -> Radar) -->
+                <line id="arch-l1-res" x1="260" y1="74" x2="181" y2="74" stroke="#059669" stroke-width="2.4" stroke-linecap="round" />
+                <polygon id="arch-a1-res" points="186,69 175,74 186,79" fill="#059669" />
+                <!-- Link 1 Status Badge -->
+                <rect id="arch-l1-badge" x="186" y="83" width="64" height="17" rx="8.5" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1" />
+                <text id="arch-l1-badge-text" x="218" y="94.5" text-anchor="middle" fill="#047857" font-size="9" font-weight="700" font-family="ui-monospace, monospace">200 OK</text>
 
                 <!-- Center Node: Local Go Proxy -->
-                <rect id="arch-node-proxy" x="256" y="16" width="168" height="76" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.75" />
-                <text x="340" y="43" text-anchor="middle" fill="#047857" font-size="13" font-weight="700" font-family="system-ui, sans-serif">k8s-proxy (Go)</text>
-                <text x="340" y="61" text-anchor="middle" fill="#059669" font-size="10.5" font-family="ui-monospace, monospace">loopback TLS + IPC</text>
-                <rect id="arch-status-pill" x="282" y="70" width="116" height="16" rx="8" fill="#ffffff" stroke="#a7f3d0" />
-                <text id="arch-status-text" x="340" y="81.5" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="600" font-family="ui-monospace, monospace">LIVE CLUSTER</text>
+                <g id="arch-proxy-group">
+                  <rect id="arch-node-proxy" x="264" y="18" width="172" height="84" rx="11" fill="#ecfdf5" stroke="#059669" stroke-width="2" />
+                  <text id="arch-proxy-title" x="350" y="44" text-anchor="middle" fill="#047857" font-size="13.5" font-weight="700" font-family="system-ui, sans-serif">k8s-proxy (Go)</text>
+                  <text id="arch-proxy-sub" x="350" y="61" text-anchor="middle" fill="#059669" font-size="10" font-family="ui-monospace, monospace">loopback TLS + IPC</text>
+                  <rect id="arch-status-pill" x="290" y="72" width="120" height="19" rx="9.5" fill="#ffffff" stroke="#a7f3d0" stroke-width="1.1" />
+                  <text id="arch-status-text" x="350" y="84.5" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="700" font-family="ui-monospace, monospace">200 OK · LIVE</text>
+                </g>
 
-                <!-- Link 2: Proxy <-> Cluster / Teleport -->
-                <line id="arch-link-2" x1="424" y1="54" x2="502" y2="54" stroke="#059669" stroke-width="2.5" stroke-linecap="round" />
-                <polygon id="arch-arrow-2" points="496,49 504,54 496,59" fill="#059669" />
-                <text x="463" y="44" text-anchor="middle" fill="#64748b" font-size="10" font-family="ui-monospace, monospace">kubeconfig</text>
+                <!-- Link 2: k8s-proxy <-> Teleport & K8s -->
+                <text id="arch-l2-top-text" x="482" y="30" text-anchor="middle" fill="#64748b" font-size="9.5" font-weight="600" font-family="ui-monospace, monospace">kubeconfig</text>
+                <!-- Forward Request Arrow (split around center status/failure mark) -->
+                <line id="arch-l2-req-a" x1="440" y1="46" x2="471" y2="46" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round" />
+                <line id="arch-l2-req-b" x1="493" y1="46" x2="519" y2="46" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round" />
+                <polygon id="arch-a2-req" points="514,41 525,46 514,51" fill="#0284c7" />
+                <!-- On-Arrow Center Mark (checkmark / red X break / amber !) -->
+                <g id="arch-l2-mark-group">
+                  <circle id="arch-l2-mark-bg" cx="482" cy="46" r="10.5" fill="#059669" stroke="#ffffff" stroke-width="2" />
+                  <text id="arch-l2-mark-symbol" x="482" y="50" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800" font-family="system-ui, sans-serif">✓</text>
+                </g>
+                <!-- Return Response Arrow (Cluster -> Proxy) -->
+                <line id="arch-l2-res" x1="524" y1="74" x2="445" y2="74" stroke="#059669" stroke-width="2.4" stroke-linecap="round" />
+                <polygon id="arch-a2-res" points="450,69 439,74 450,79" fill="#059669" />
+                <!-- Link 2 Return Status Badge -->
+                <rect id="arch-l2-badge" x="448" y="83" width="68" height="17" rx="8.5" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1" />
+                <text id="arch-l2-badge-text" x="482" y="94.5" text-anchor="middle" fill="#047857" font-size="9" font-weight="700" font-family="ui-monospace, monospace">200 OK</text>
 
-                <!-- Right Node: Kubeconfig & Teleport Cluster -->
-                <rect id="arch-node-cluster" x="506" y="20" width="164" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
-                <circle cx="526" cy="43" r="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" />
-                <text x="540" y="47" fill="#0f172a" font-size="13" font-weight="700" font-family="system-ui, sans-serif">Teleport Cluster</text>
-                <text x="520" y="70" fill="#64748b" font-size="11" font-family="ui-monospace, monospace">~/.kube/config · tsh</text>
+                <!-- Right Node: Teleport & Kubernetes API -->
+                <g id="arch-cluster-group">
+                  <rect id="arch-node-cluster" x="528" y="24" width="160" height="72" rx="11" fill="#ffffff" stroke="#0284c7" stroke-width="1.75" />
+                  <circle id="arch-cluster-dot" cx="547" cy="48" r="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6" />
+                  <circle cx="547" cy="48" r="2" fill="#6d28d9" />
+                  <text x="560" y="52" fill="#0f172a" font-size="13" font-weight="700" font-family="system-ui, sans-serif">Teleport &amp; K8s</text>
+                  <text x="540" y="76" fill="#64748b" font-size="10.5" font-family="ui-monospace, monospace">~/.kube/config · tsh</text>
+                </g>
 
-                <!-- Bottom Auth Overlay Branch (lights up on Expired Teleport) -->
-                <path id="arch-auth-path" d="M 340 92 V 118 H 430" stroke="#cbd5e1" stroke-width="1.75" stroke-dasharray="4 4" fill="none" />
-                <rect id="arch-auth-box" x="434" y="102" width="236" height="32" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
-                <text id="arch-auth-label" x="552" y="122" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600" font-family="system-ui, sans-serif">In-App tsh Login · FIDO2 / Passkey / TOTP</text>
+                <!-- Bottom Recovery Branch: k8s-proxy -> In-App tsh Login -> Teleport & K8s -->
+                <g id="arch-auth-branch">
+                  <!-- Down Arrow from Proxy to In-App tsh Login -->
+                  <path id="arch-auth-in" d="M 350 102 V 134" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="4 4" fill="none" />
+                  <polygon id="arch-auth-in-arrow" points="345,130 350,140 355,130" fill="#cbd5e1" />
+                  <text id="arch-auth-trigger-text" x="338" y="124" text-anchor="end" fill="#94a3b8" font-size="9.5" font-weight="600" font-family="ui-monospace, monospace">idle</text>
+
+                  <!-- In-App tsh Login Box -->
+                  <rect id="arch-auth-box" x="246" y="142" width="208" height="44" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.6" />
+                  <text id="arch-auth-title" x="350" y="160" text-anchor="middle" fill="#64748b" font-size="12" font-weight="700" font-family="system-ui, sans-serif">In-App tsh Login</text>
+                  <text id="arch-auth-label" x="350" y="176" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="ui-monospace, monospace">FIDO2 · Passkey · TOTP</text>
+
+                  <!-- Recovery Arrow from In-App tsh Login up to Teleport & K8s -->
+                  <path id="arch-auth-out" d="M 454 164 H 598 Q 608 164 608 154 V 104" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="4 4" fill="none" />
+                  <polygon id="arch-auth-out-arrow" points="603,109 608,98 613,109" fill="#cbd5e1" />
+                  <rect id="arch-auth-out-pill" x="488" y="154" width="96" height="19" rx="9.5" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+                  <text id="arch-auth-out-text" x="536" y="166.5" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="600" font-family="ui-monospace, monospace">not needed</text>
+                </g>
               </svg>
             </div>
 
