@@ -9,6 +9,9 @@ window.CAPTAIN_TRANSLATIONS = {
     "nav.releases": "Releases",
     "nav.contents": "On this page",
 
+    "toc.group_start": "Get Started",
+    "toc.group_usage": "Using Captain",
+    "toc.group_reference": "Reference",
     "toc.overview": "Overview",
     "toc.prerequisites": "Prerequisites",
     "toc.installation": "Installation",
@@ -21,13 +24,15 @@ window.CAPTAIN_TRANSLATIONS = {
 
     "overview.lead":
       'A desktop launcher for <a href="https://github.com/skyhook-io/radar" target="_blank" rel="noopener noreferrer">Radar</a> with native in-app <a href="https://goteleport.com/" target="_blank" rel="noopener noreferrer">Teleport</a> sign-in through <code>tsh</code>.',
-    "overview.download": "Download v1.2.0",
-    "overview.install_link": "Install guide",
+    "overview.install_cta": "Install Captain",
+    "overview.suggest_change": "Suggest a change",
+    "overview.copy_md": "Copy Markdown",
+    "overview.copied_md": "Copied Markdown",
     "overview.changelog": "Changelog",
     "overview.p1":
-      "Captain starts <code>radar</code> (or <code>kubectl-radar</code>) on your machine and signs you in to Teleport through the system <code>tsh</code> CLI. When a Teleport session is missing, expired, or revoked, Captain opens a sign-in screen directly inside the app — password, hardware security key, and one-time code stay there, with no browser window and no Teleport Connect.",
+      "Captain starts <code>radar</code> (or <code>kubectl-radar</code>) locally and signs you in to Teleport through the system <code>tsh</code> CLI. When a Teleport session is missing, expired, or revoked, Captain opens a sign-in screen directly inside the app — password, hardware security key, and one-time code stay there, with no browser window and no Teleport Connect.",
     "overview.p2":
-      "After signing in, Captain can load every Kubernetes cluster your Teleport account is allowed to use and embeds Radar behind a local loopback proxy. The Captain interface is available in English and German.",
+      "After signing in, Captain loads every Kubernetes cluster your Teleport account is allowed to use and embeds Radar behind a local loopback proxy. Captain's interface is available in English and German.",
 
     "prereq.title": "Prerequisites",
     "prereq.intro":
@@ -42,42 +47,47 @@ window.CAPTAIN_TRANSLATIONS = {
 
     "install.title": "Installation",
     "install.intro":
-      'Download the package for your platform from <a href="https://github.com/dech-nik/Captain/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>. Because the app is not code-signed, your operating system may ask you to confirm the first launch.',
+      'Download the package for your operating system below, or browse all versions on <a href="https://github.com/dech-nik/Captain/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>.',
     "install.macos_steps":
       "Open the <code>.dmg</code> and drag Captain to Applications (or unzip the <code>.zip</code> and move <code>Captain.app</code> there). If macOS blocks the first launch, right-click the app, choose <strong>Open</strong>, and confirm — or clear the quarantine attribute:",
     "install.windows_steps":
       "Run the NSIS installer (<code>.exe</code>), choose an installation folder, and start Captain from the Start menu. Verify that <code>tsh</code> and <code>radar</code> are on your <code>PATH</code> (or configure custom paths in Captain settings):",
     "install.linux_steps":
       "Install the Debian package with <code>apt</code> or make the AppImage executable and run it directly:",
+    "install.unsigned_note":
+      "Packages are not code-signed. macOS Gatekeeper or Windows SmartScreen may ask you to confirm the first launch.",
 
     "action.copy": "Copy",
     "action.copied": "Copied",
 
     "teleport.title": "Teleport sign-in",
     "teleport.intro":
-      "Captain runs your system tsh CLI in an integrated session whenever Teleport authentication is required. No external browser tab or Teleport Connect instance is needed.",
+      "Captain drives your installed tsh CLI inside an integrated overlay whenever Teleport authentication is required — no browser popups and no Teleport Connect.",
     "teleport.mfa":
-      "<strong>Second factors</strong> — Supports hardware security keys (YubiKey / FIDO2 with PIN), platform passkeys / Touch ID, authenticator codes (TOTP), or automatic cluster selection.",
+      "<strong>Second factors</strong> — Supports hardware security keys (YubiKey / FIDO2 with PIN), platform passkeys / Touch ID, authenticator codes (TOTP), or automatic cluster defaults.",
     "teleport.identity":
-      "<strong>Saved identity</strong> — Configure a default Teleport proxy address, username, and preferred MFA method under <strong>Settings → Teleport &amp; identity</strong> to avoid falling back to the local OS user.",
+      "<strong>Saved identity</strong> — Configure a default Teleport proxy, username, and preferred MFA method under <strong>Settings → Teleport &amp; identity</strong> to avoid falling back to your local OS user.",
     "teleport.sync":
       "<strong>Automatic cluster sync</strong> — Runs <code>tsh kube login --all</code> after sign-in so every permitted Kubernetes context becomes available immediately.",
     "teleport.console":
-      "<strong>Diagnostic console</strong> — Toggle the embedded interactive <code>tsh</code> terminal inside the sign-in dialog whenever you want to inspect raw CLI output.",
+      "<strong>Diagnostic console</strong> — Toggle the embedded interactive <code>tsh</code> terminal directly inside the sign-in screen to inspect raw CLI output.",
 
     "palettes.title": "View palettes",
     "palettes.intro":
-      "Press <kbd>Cmd/Ctrl</kbd> + <kbd>P</kbd> to open Captain's horizontal five-slot palette directly over a subtly blurred Radar workspace.",
+      "Press <kbd>Cmd/Ctrl</kbd> + <kbd>P</kbd> to open Captain's horizontal five-slot palette over a subtly blurred Radar workspace. Try switching palettes or clicking a slot below:",
+    "palettes.demo_unlocked": "Unlocked",
+    "palettes.demo_locked": "Locked",
+    "palettes.demo_all_ns": "All namespaces",
     "palettes.slots":
-      "<strong>Five views per palette</strong> — Each card stores a cluster, namespace scope, and Radar view (workloads, topology, Helm, GitOps, issues, and more).",
+      "<strong>Five views per palette</strong> — Each card encodes the hierarchy <code>Cluster → Namespace → View</code> and is reachable instantly via <kbd>Alt</kbd> + <kbd>1–5</kbd>.",
     "palettes.drag":
-      "<strong>Drag and drop</strong> — Drag a saved card onto the current live view (highlights green) to open it in place, or onto the bin (highlights red) to remove it.",
+      "<strong>Drag and drop</strong> — Drag a saved card onto the live view (highlights green) to open it in place, or onto the bin (highlights red) to remove it.",
     "palettes.multiple":
-      "<strong>Named &amp; lockable palettes</strong> — Organize views into separate palettes (such as <em>Production</em>, <em>Incident</em>, or <em>Staging</em>), switch with <kbd>←</kbd> / <kbd>→</kbd>, and lock palettes against accidental edits.",
+      "<strong>Named &amp; lockable</strong> — Switch palettes with <kbd>←</kbd> / <kbd>→</kbd> and lock curated sets against accidental changes.",
 
     "shortcuts.title": "Keyboard shortcuts",
     "shortcuts.intro":
-      "All shortcuts can be customized under <strong>Settings → Controls</strong>. Captain warns if a binding conflicts with Radar's reserved shortcuts (<code>Cmd/Ctrl+K</code>, <code>Ctrl+Shift+D</code>).",
+      "All bindings can be recorded under <strong>Settings → Controls</strong>. Captain warns if a shortcut conflicts with Radar's reserved keys (<code>Cmd/Ctrl+K</code>, <code>Ctrl+Shift+D</code>).",
     "shortcuts.col_action": "Action",
     "shortcuts.col_default": "Default",
     "shortcuts.col_desc": "Description",
@@ -94,13 +104,19 @@ window.CAPTAIN_TRANSLATIONS = {
 
     "arch.title": "Architecture",
     "arch.intro":
-      "Radar talks only to a local Go proxy (k8s-proxy) over loopback TLS. That proxy uses your real kubeconfig and Teleport credentials, and reports whichever cluster Radar is querying so Captain tracks the active context live without polling.",
-    "arch.auth":
-      "<strong>Expired or revoked Teleport credentials</strong> — Captain opens the in-app sign-in screen and reconnects Radar automatically once authenticated.",
-    "arch.rbac":
-      "<strong>Kubernetes permission errors</strong> — Passed through unchanged as normal RBAC errors inside Radar.",
-    "arch.offline":
-      "<strong>Unreachable clusters</strong> — Stay offline instead of triggering repeated login prompts.",
+      "Radar talks only to a local Go proxy (k8s-proxy) over loopback TLS. The proxy uses your real kubeconfig and reports the active cluster live without polling. Select a scenario to inspect how Captain handles each state:",
+    "arch.tab_healthy": "Active session",
+    "arch.tab_expired": "Expired Teleport",
+    "arch.tab_rbac": "RBAC 403",
+    "arch.tab_offline": "Unreachable",
+    "arch.desc_healthy":
+      "<strong>Active session</strong> — Requests flow transparently over loopback TLS while <code>k8s-proxy</code> reports Radar's active cluster live to Captain without polling.",
+    "arch.desc_expired":
+      "<strong>Expired or revoked Teleport session</strong> — <code>k8s-proxy</code> detects the auth failure, Captain opens the in-app <code>tsh</code> sign-in overlay (FIDO2 / Passkey / TOTP), and Radar reconnects automatically.",
+    "arch.desc_rbac":
+      "<strong>Kubernetes permission error (403)</strong> — Passed straight back to Radar as a normal RBAC error without triggering an unnecessary Teleport login.",
+    "arch.desc_offline":
+      "<strong>Unreachable cluster</strong> — Stays cleanly offline instead of looping on authentication prompts.",
 
     "source.title": "Building from source",
     "source.intro":
@@ -127,6 +143,9 @@ window.CAPTAIN_TRANSLATIONS = {
     "nav.releases": "Releases",
     "nav.contents": "Auf dieser Seite",
 
+    "toc.group_start": "Einstieg",
+    "toc.group_usage": "Nutzung",
+    "toc.group_reference": "Referenz",
     "toc.overview": "Überblick",
     "toc.prerequisites": "Voraussetzungen",
     "toc.installation": "Installation",
@@ -139,13 +158,15 @@ window.CAPTAIN_TRANSLATIONS = {
 
     "overview.lead":
       'Ein Desktop-Launcher für <a href="https://github.com/skyhook-io/radar" target="_blank" rel="noopener noreferrer">Radar</a> mit integrierter <a href="https://goteleport.com/" target="_blank" rel="noopener noreferrer">Teleport</a>-Anmeldung über <code>tsh</code>.',
-    "overview.download": "Download v1.2.0",
-    "overview.install_link": "Installationsanleitung",
+    "overview.install_cta": "Captain installieren",
+    "overview.suggest_change": "Änderung vorschlagen",
+    "overview.copy_md": "Markdown kopieren",
+    "overview.copied_md": "Markdown kopiert",
     "overview.changelog": "Changelog",
     "overview.p1":
       "Captain startet <code>radar</code> (oder <code>kubectl-radar</code>) lokal und meldet dich über die installierte <code>tsh</code>-CLI bei Teleport an. Fehlt die Sitzung, ist sie abgelaufen oder widerrufen, öffnet Captain die Anmeldung direkt in der App — Passwort, Security-Key und Einmalcode bleiben dort, ganz ohne Browserfenster und ohne Teleport Connect.",
     "overview.p2":
-      "Nach der Anmeldung kann Captain alle Kubernetes-Cluster laden, auf die dein Teleport-Benutzer Zugriff hat, und bettet Radar hinter einem lokalen Loopback-Proxy ein. Die Oberfläche von Captain ist auf Englisch und Deutsch verfügbar.",
+      "Nach der Anmeldung lädt Captain alle Kubernetes-Cluster, auf die dein Teleport-Benutzer Zugriff hat, und bettet Radar hinter einem lokalen Loopback-Proxy ein. Die Oberfläche von Captain ist auf Englisch und Deutsch verfügbar.",
 
     "prereq.title": "Voraussetzungen",
     "prereq.intro":
@@ -160,20 +181,22 @@ window.CAPTAIN_TRANSLATIONS = {
 
     "install.title": "Installation",
     "install.intro":
-      'Lade das passende Paket von den <a href="https://github.com/dech-nik/Captain/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> herunter. Da die App nicht signiert ist, kann dein Betriebssystem beim ersten Start nachfragen.',
+      'Lade das passende Paket für dein Betriebssystem herunter oder sieh dir alle Versionen in den <a href="https://github.com/dech-nik/Captain/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a> an.',
     "install.macos_steps":
       "Die <code>.dmg</code> öffnen und Captain nach Programme ziehen (oder die <code>.zip</code> entpacken und <code>Captain.app</code> dorthin legen). Blockiert macOS den ersten Start, per Rechtsklick <strong>Öffnen</strong> wählen und bestätigen — oder das Quarantäne-Attribut entfernen:",
     "install.windows_steps":
       "Den NSIS-Installer (<code>.exe</code>) starten, Zielordner wählen und Captain über das Startmenü öffnen. Prüfe anschließend, ob <code>tsh</code> und <code>radar</code> im <code>PATH</code> liegen (oder hinterlege die Pfade in den Captain-Einstellungen):",
     "install.linux_steps":
       "Das Debian-Paket per <code>apt</code> installieren oder das AppImage ausführbar machen und direkt starten:",
+    "install.unsigned_note":
+      "Die Pakete sind nicht signiert. macOS Gatekeeper oder Windows SmartScreen fragen beim ersten Start gegebenenfalls nach einer Bestätigung.",
 
     "action.copy": "Kopieren",
     "action.copied": "Kopiert",
 
     "teleport.title": "Teleport-Anmeldung",
     "teleport.intro":
-      "Captain nutzt deine installierte tsh-CLI in einer integrierten Sitzung, sobald eine Teleport-Authentifizierung nötig ist. Weder Browser-Tabs noch Teleport Connect werden benötigt.",
+      "Captain steuert deine installierte tsh-CLI in einem integrierten Overlay, sobald eine Teleport-Authentifizierung nötig ist — ohne Browser-Popups und ohne Teleport Connect.",
     "teleport.mfa":
       "<strong>Zwei-Faktor-Verfahren</strong> — Unterstützt Hardware-Sicherheitsschlüssel (YubiKey / FIDO2 mit PIN), Plattform-Passkeys / Touch ID, Authenticator-Codes (TOTP) oder die automatische Server-Vorgabe.",
     "teleport.identity":
@@ -185,17 +208,20 @@ window.CAPTAIN_TRANSLATIONS = {
 
     "palettes.title": "Ansichts-Paletten",
     "palettes.intro":
-      "Mit <kbd>Cmd/Ctrl</kbd> + <kbd>P</kbd> öffnest du die horizontale 5-Slot-Palette direkt über dem sanft weichgezeichneten Radar-Arbeitsbereich.",
+      "Mit <kbd>Cmd/Ctrl</kbd> + <kbd>P</kbd> öffnest du die horizontale 5-Slot-Palette über dem sanft weichgezeichneten Radar-Arbeitsbereich. Probiere es unten direkt aus:",
+    "palettes.demo_unlocked": "Entsperrt",
+    "palettes.demo_locked": "Gesperrt",
+    "palettes.demo_all_ns": "Alle Namespaces",
     "palettes.slots":
-      "<strong>Fünf Ansichten pro Palette</strong> — Jede Karte speichert Cluster, Namespace-Bereich und Radar-Ansicht (Workloads, Topologie, Helm, GitOps, Probleme u. v. m.).",
+      "<strong>Fünf Ansichten pro Palette</strong> — Jede Karte bildet die Hierarchie <code>Cluster → Namespace → Ansicht</code> ab und ist per <kbd>Alt</kbd> + <kbd>1–5</kbd> direkt erreichbar.",
     "palettes.drag":
-      "<strong>Drag &amp; Drop</strong> — Ziehe eine gespeicherte Karte auf die aktuelle Live-Ansicht (wird grün), um sie direkt zu öffnen, oder auf den Papierkorb (wird rot), um sie zu entfernen.",
+      "<strong>Drag &amp; Drop</strong> — Ziehe eine gespeicherte Karte auf die Live-Ansicht (wird grün), um sie direkt zu öffnen, oder auf den Papierkorb (wird rot), um sie zu entfernen.",
     "palettes.multiple":
-      "<strong>Benannte &amp; sperrbare Paletten</strong> — Sortiere Ansichten in eigene Paletten (z. B. <em>Produktion</em>, <em>Incident</em>, <em>Staging</em>), wechsle mit <kbd>←</kbd> / <kbd>→</kbd> und sperre Paletten gegen versehentliche Änderungen.",
+      "<strong>Benannt &amp; sperrbar</strong> — Wechsle Paletten mit <kbd>←</kbd> / <kbd>→</kbd> und sperre kuratierte Sets gegen versehentliche Änderungen.",
 
     "shortcuts.title": "Tastenkürzel",
     "shortcuts.intro":
-      "Alle Tastenkürzel lassen sich unter <strong>Einstellungen → Steuerung</strong> anpassen. Captain warnt bei Konflikten mit reservierten Radar-Kürzeln (<code>Cmd/Ctrl+K</code>, <code>Ctrl+Shift+D</code>).",
+      "Alle Tastenkürzel lassen sich unter <strong>Einstellungen → Steuerung</strong> aufnehmen. Captain warnt bei Konflikten mit reservierten Radar-Kürzeln (<code>Cmd/Ctrl+K</code>, <code>Ctrl+Shift+D</code>).",
     "shortcuts.col_action": "Aktion",
     "shortcuts.col_default": "Standard",
     "shortcuts.col_desc": "Beschreibung",
@@ -212,13 +238,19 @@ window.CAPTAIN_TRANSLATIONS = {
 
     "arch.title": "Architektur",
     "arch.intro":
-      "Radar spricht ausschließlich mit einem lokalen Go-Proxy (k8s-proxy) über Loopback-TLS. Der Proxy verwendet deine echte Kubeconfig samt Teleport-Zugangsdaten und meldet den aktuell genutzten Cluster live an Captain zurück — ganz ohne Polling.",
-    "arch.auth":
-      "<strong>Abgelaufene oder widerrufene Teleport-Zugangsdaten</strong> — Captain öffnet die Anmeldung in der App und verbindet Radar danach automatisch neu.",
-    "arch.rbac":
-      "<strong>Kubernetes-Berechtigungsprobleme</strong> — Bleiben unverändert normale RBAC-Fehler innerhalb von Radar.",
-    "arch.offline":
-      "<strong>Unerreichbare Cluster</strong> — Bleiben offline, statt wiederholte Login-Schleifen auszulösen.",
+      "Radar spricht ausschließlich über Loopback-TLS mit dem lokalen Go-Proxy (k8s-proxy). Der Proxy nutzt deine echte Kubeconfig und meldet den aktiven Cluster live ohne Polling. Wähle ein Szenario:",
+    "arch.tab_healthy": "Aktive Sitzung",
+    "arch.tab_expired": "Teleport abgelaufen",
+    "arch.tab_rbac": "RBAC 403",
+    "arch.tab_offline": "Unerreichbar",
+    "arch.desc_healthy":
+      "<strong>Aktive Sitzung</strong> — Anfragen laufen transparent über Loopback-TLS, während <code>k8s-proxy</code> den aktiven Cluster aus Radar live ohne Polling an Captain meldet.",
+    "arch.desc_expired":
+      "<strong>Abgelaufene oder widerrufene Teleport-Sitzung</strong> — <code>k8s-proxy</code> erkennt den Auth-Fehler, Captain öffnet das <code>tsh</code>-Login-Overlay (FIDO2 / Passkey / TOTP) und verbindet Radar automatisch neu.",
+    "arch.desc_rbac":
+      "<strong>Kubernetes-Berechtigungsproblem (403)</strong> — Wird unverändert als normaler RBAC-Fehler in Radar angezeigt, ohne ein unnötiges Teleport-Login auszulösen.",
+    "arch.desc_offline":
+      "<strong>Unerreichbarer Cluster</strong> — Bleibt sauber offline, statt wiederholte Anmelde-Schleifen auszulösen.",
 
     "source.title": "Aus dem Quellcode",
     "source.intro":
