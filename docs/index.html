@@ -238,6 +238,107 @@
       </div>
     </section>
 
+    <!-- ── MOTIVATION ───────────────────────────────────────────────── -->
+    <section class="py-20 px-6 border-t border-white/[0.06]">
+      <div class="max-w-4xl mx-auto">
+        <div class="max-w-2xl">
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-5" data-i18n-html="motivation.title">
+            Why <span class="gradient-text">Captain?</span>
+          </h2>
+          <div class="space-y-4 text-zinc-400 text-sm sm:text-base leading-relaxed">
+            <p data-i18n="motivation.p1">
+              Working with Radar across Teleport-protected Kubernetes clusters usually means jumping back to the terminal whenever a certificate expires, juggling browser popups, or running Teleport Connect on the side.
+            </p>
+            <p data-i18n="motivation.p2">
+              Captain wraps Radar in a focused desktop workspace backed by your real kubeconfig and system tsh binary. When a session is missing, expired, or revoked, Captain prompts right inside the app — keeping password, hardware key, and one-time code in one screen — and reconnects Radar as soon as you're back in.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── FEATURES ─────────────────────────────────────────────────── -->
+    <section id="features" class="py-20 px-6 border-t border-white/[0.06]">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-12">
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-3" data-i18n="features.title">
+            Built for daily cluster work
+          </h2>
+          <p class="text-zinc-400 text-sm sm:text-base max-w-xl mx-auto" data-i18n="features.subtitle">
+            Everything needed to run Radar smoothly behind Teleport — without bloat.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Feature 1: In-App Teleport Sign-In -->
+          <div class="feature-card bg-white/[0.03] border border-white/[0.07] rounded-xl p-5">
+            <div class="w-9 h-9 rounded-lg bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center mb-3.5">
+              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <h3 class="font-semibold text-sm mb-1.5 text-zinc-100" data-i18n="feature.auth.title">In-App Teleport Sign-In</h3>
+            <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed" data-i18n="feature.auth.desc">
+              Password, YubiKey / FIDO2 with PIN, Touch ID / passkey, and TOTP stay inside Captain. No browser window and no Teleport Connect.
+            </p>
+          </div>
+
+          <!-- Feature 2: Local Go Proxy -->
+          <div class="feature-card bg-white/[0.03] border border-white/[0.07] rounded-xl p-5">
+            <div class="w-9 h-9 rounded-lg bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center mb-3.5">
+              <i data-lucide="network" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <h3 class="font-semibold text-sm mb-1.5 text-zinc-100" data-i18n="feature.proxy.title">Local Go Proxy</h3>
+            <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed" data-i18n="feature.proxy.desc">
+              Radar talks only to a local loopback proxy using your real kubeconfig. Kubernetes RBAC errors stay RBAC errors; unreachable clusters stay offline.
+            </p>
+          </div>
+
+          <!-- Feature 3: Five-Slot View Palettes -->
+          <div class="feature-card bg-white/[0.03] border border-white/[0.07] rounded-xl p-5">
+            <div class="w-9 h-9 rounded-lg bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center mb-3.5">
+              <i data-lucide="layout-grid" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <h3 class="font-semibold text-sm mb-1.5 text-zinc-100" data-i18n="feature.palettes.title">Five-Slot View Palettes</h3>
+            <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed" data-i18n="feature.palettes.desc">
+              Save cluster → namespace → resource views in named palettes over a blurred Radar view. Drag onto the live view to open, or jump via Alt+1–5.
+            </p>
+          </div>
+
+          <!-- Feature 4: Automatic Cluster Sync -->
+          <div class="feature-card bg-white/[0.03] border border-white/[0.07] rounded-xl p-5">
+            <div class="w-9 h-9 rounded-lg bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center mb-3.5">
+              <i data-lucide="server" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <h3 class="font-semibold text-sm mb-1.5 text-zinc-100" data-i18n="feature.sync.title">Automatic Cluster Sync</h3>
+            <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed" data-i18n="feature.sync.desc">
+              Loads every Kubernetes cluster your Teleport account can access after sign-in and tracks Radar's active cluster live without polling.
+            </p>
+          </div>
+
+          <!-- Feature 5: Diagnostics & Shortcuts -->
+          <div class="feature-card bg-white/[0.03] border border-white/[0.07] rounded-xl p-5">
+            <div class="w-9 h-9 rounded-lg bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center mb-3.5">
+              <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <h3 class="font-semibold text-sm mb-1.5 text-zinc-100" data-i18n="feature.controls.title">Embedded Console &amp; Shortcuts</h3>
+            <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed" data-i18n="feature.controls.desc">
+              Optional interactive tsh diagnostic console during login plus customizable shortcuts with Radar collision warnings.
+            </p>
+          </div>
+
+          <!-- Feature 6: Cross-Platform & Clean Licensing -->
+          <div class="feature-card bg-white/[0.03] border border-white/[0.07] rounded-xl p-5">
+            <div class="w-9 h-9 rounded-lg bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center mb-3.5">
+              <i data-lucide="package-check" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <h3 class="font-semibold text-sm mb-1.5 text-zinc-100" data-i18n="feature.packaging.title">Cross-Platform &amp; 0BSD</h3>
+            <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed" data-i18n="feature.packaging.desc">
+              Native builds for macOS, Windows, and Linux with English &amp; German UI. Own code under 0BSD with strictly permissive dependencies.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <script src="i18n.js"></script>
