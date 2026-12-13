@@ -69,6 +69,16 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
     singular: 'JobSet',
     pluralLabel: 'JobSets'
   },
+  leaderworkersets: {
+    category: 'workloads',
+    singular: 'LeaderWorkerSet',
+    pluralLabel: 'LeaderWorkerSets'
+  },
+  podgroups: {
+    category: 'workloads',
+    singular: 'PodGroup',
+    pluralLabel: 'PodGroups'
+  },
   horizontalpodautoscalers: {
     category: 'workloads',
     singular: 'Autoscaler',
