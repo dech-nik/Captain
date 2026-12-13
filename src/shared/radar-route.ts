@@ -1148,6 +1148,27 @@ function inferCategoryFromApiGroup(apiGroup?: string | null): ViewResourceCatego
 
   return 'crd'
 }
+const CNPG_SCREEN_LABELS: Record<string, string> = {
+  overview: 'CloudNativePG',
+  protection: 'CNPG Backups',
+  declarations: 'CNPG-Deklarationen',
+  pooling: 'CNPG Pooling',
+  operator: 'CNPG Operator'
+}
+
+const CNPG_DETAIL_PLURALS: Record<string, { singular: string; clusterScoped?: boolean }> = {
+  clusters: { singular: 'PG Cluster' },
+  backups: { singular: 'PG Backup' },
+  scheduledbackups: { singular: 'ScheduledBackup' },
+  objectstores: { singular: 'ObjectStore' },
+  databases: { singular: 'Database' },
+  publications: { singular: 'Publication' },
+  subscriptions: { singular: 'Subscription' },
+  databaseroles: { singular: 'DatabaseRole' },
+  poolers: { singular: 'Pooler' },
+  imagecatalogs: { singular: 'ImageCatalog' },
+  clusterimagecatalogs: { singular: 'ClusterImageCatalog', clusterScoped: true }
+}
 function safeDecode(part: string): string {
   try {
     return decodeURIComponent(part)
@@ -1505,6 +1526,35 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
     }
   }
 
+  // 13. CloudNativePG Workspace (/cnpg, /cnpg/:screen, /cnpg/:plural/:ns/:name)
+  if (root === 'cnpg') {
+    const sub = (segments[1] || '').toLowerCase()
+    const detailSpec = CNPG_DETAIL_PLURALS[sub]
+    if (detailSpec && segments[2] && segments[3]) {
+      const isCluster = Boolean(detailSpec.clusterScoped || segments[2] === '_')
+      const ns = isCluster ? undefined : segments[2]
+      const targetName = segments.slice(3).join('/')
+      return {
+        routePath,
+        category: 'database',
+        kindName: detailSpec.singular,
+        targetName,
+        namespaces: isCluster
+          ? []
+          : ns
+            ? Array.from(new Set([ns, ...queryNamespaces]))
+            : queryNamespaces,
+        isClusterScoped: isCluster
+      }
+    }
+    return {
+      routePath,
+      category: 'database',
+      kindName: CNPG_SCREEN_LABELS[sub] || CNPG_SCREEN_LABELS.overview,
+      namespaces: queryNamespaces,
+      isClusterScoped: false
+    }
+  }
   // 12. Cluster Checks / Audit / Upgrade readiness
   if (root === 'checks' || root === 'audit') {
     const isUpgrade = (segments[1] || '').toLowerCase() === 'upgrade'
