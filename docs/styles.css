@@ -971,7 +971,7 @@ kbd {
   line-height: 1.5;
 }
 
-/* ── OS Install Tabs with Official Platform Marks ─────────────────── */
+/* ── OS Install Tabs ───────────────────────────────────────────────── */
 
 .tab-bar {
   display: flex;
@@ -1006,12 +1006,6 @@ kbd {
 .tab-btn.is-active {
   color: var(--emerald-hover);
   border-bottom-color: var(--emerald);
-}
-
-.os-icon {
-  width: 15px;
-  height: 15px;
-  flex-shrink: 0;
 }
 
 .tab-panel[hidden] {
