@@ -1185,14 +1185,39 @@ function parseResourceQueryTarget(
   if (!trimmed) return {}
   const slashIdx = trimmed.indexOf('/')
   if (slashIdx > 0 && slashIdx < trimmed.length - 1) {
+    const ns = trimmed.slice(0, slashIdx)
+    const name = trimmed.slice(slashIdx + 1)
     return {
-      namespace: trimmed.slice(0, slashIdx),
-      name: trimmed.slice(slashIdx + 1)
+      namespace: ns === '_' ? undefined : ns,
+      name
     }
   }
   return { name: trimmed }
 }
 
+function parseAppQueryTarget(
+  rawApp: string | null
+): { namespace?: string; name?: string } {
+  if (!rawApp) return {}
+  const trimmed = rawApp.trim()
+  if (!trimmed) return {}
+  const parts = trimmed.split('/').filter(Boolean)
+  if (parts.length === 1) {
+    return { name: parts[0] }
+  }
+  if (parts.length === 2) {
+    return {
+      namespace: parts[0] === '_' ? undefined : parts[0],
+      name: parts[1]
+    }
+  }
+  // e.g. kind/namespace/name
+  const ns = parts[parts.length - 2]
+  return {
+    namespace: ns === '_' ? undefined : ns,
+    name: parts[parts.length - 1]
+  }
+}
 function humanizeResourcePlural(slug: string): string {
   const clean = slug.replace(/[^a-zA-Z0-9-]/g, '')
   if (!clean) return 'Ressourcen'
