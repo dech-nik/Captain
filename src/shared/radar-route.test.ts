@@ -66,6 +66,46 @@ describe('radar-route hierarchy parser & view builder', () => {
     expect(podDetail.namespaces).toEqual(['payments'])
   })
 
+  it('supports networking resources including Ingress, IngressClass, Gateway API, and service mesh CRDs', () => {
+    const ingList = parseRadarRoute('/resources/ingresses?namespaces=edge')
+    expect(ingList.category).toBe('network')
+    expect(ingList.kindName).toBe('Ingresses')
+    expect(ingList.namespaces).toEqual(['edge'])
+    expect(ingList.isClusterScoped).toBe(false)
+
+    const ingDetail = parseRadarRoute('/resources/ingresses?resource=edge/public-api&namespaces=edge')
+    expect(ingDetail.category).toBe('network')
+    expect(ingDetail.kindName).toBe('Ingress')
+    expect(ingDetail.targetName).toBe('public-api')
+    expect(ingDetail.namespaces).toEqual(['edge'])
+
+    const ingClass = parseRadarRoute('/resources/ingressclasses?resource=nginx')
+    expect(ingClass.category).toBe('network')
+    expect(ingClass.kindName).toBe('IngressClass')
+    expect(ingClass.targetName).toBe('nginx')
+    expect(ingClass.namespaces).toEqual([])
+    expect(ingClass.isClusterScoped).toBe(true)
+
+    const grpcRoute = parseRadarRoute(
+      '/resources/grpcroutes?apiGroup=gateway.networking.k8s.io&namespaces=mesh'
+    )
+    expect(grpcRoute.category).toBe('network')
+    expect(grpcRoute.kindName).toBe('GRPCRoutes')
+
+    const istioVs = parseRadarRoute(
+      '/resources/virtualservices?apiGroup=networking.istio.io&resource=shop/reviews'
+    )
+    expect(istioVs.category).toBe('network')
+    expect(istioVs.kindName).toBe('VirtualService')
+    expect(istioVs.targetName).toBe('reviews')
+    expect(istioVs.namespaces).toEqual(['shop'])
+
+    const traefikRoute = parseRadarRoute(
+      '/resources/ingressroutes?apiGroup=traefik.io&namespaces=ingress'
+    )
+    expect(traefikRoute.category).toBe('network')
+    expect(traefikRoute.kindName).toBe('IngressRoutes')
+  })
   it('parses fullscreen workload routes and marks cluster-scoped resources', () => {
     const workload = parseRadarRoute('/workload/deployments/payments/checkout-api?tab=logs')
     expect(workload.category).toBe('workloads')
