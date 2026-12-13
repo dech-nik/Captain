@@ -43,6 +43,21 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
     singular: 'ReplicaSet',
     pluralLabel: 'ReplicaSets'
   },
+  replicationcontrollers: {
+    category: 'workloads',
+    singular: 'ReplicationController',
+    pluralLabel: 'ReplicationControllers'
+  },
+  controllerrevisions: {
+    category: 'workloads',
+    singular: 'ControllerRevision',
+    pluralLabel: 'ControllerRevisions'
+  },
+  rollouts: {
+    category: 'workloads',
+    singular: 'Rollout',
+    pluralLabel: 'Rollouts'
+  },
   jobs: { category: 'workloads', singular: 'Job', pluralLabel: 'Jobs' },
   cronjobs: {
     category: 'workloads',
