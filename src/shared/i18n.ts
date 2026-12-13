@@ -180,6 +180,7 @@ const en = {
 
   kindOverview: 'Overview',
   kindTrafficTopology: 'Traffic topology',
+  kindFleetTopology: 'Fleet topology',
   kindTopology: 'Topology',
   kindResources: 'Resources',
   kindHelmCompare: 'Helm compare',
@@ -408,6 +409,7 @@ const de: Record<MessageKey, string> = {
 
   kindOverview: 'Übersicht',
   kindTrafficTopology: 'Traffic-Topologie',
+  kindFleetTopology: 'Fleet-Topologie',
   kindTopology: 'Topologie',
   kindResources: 'Ressourcen',
   kindHelmCompare: 'Helm-Vergleich',
@@ -459,6 +461,8 @@ const kindPairs: Array<[string, MessageKey]> = [
   ['Overview', 'kindOverview'],
   ['Traffic-Topologie', 'kindTrafficTopology'],
   ['Traffic topology', 'kindTrafficTopology'],
+  ['Fleet-Topologie', 'kindFleetTopology'],
+  ['Fleet topology', 'kindFleetTopology'],
   ['Topologie', 'kindTopology'],
   ['Topology', 'kindTopology'],
   ['Ressourcen', 'kindResources'],

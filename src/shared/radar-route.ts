@@ -1276,13 +1276,19 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
     }
   }
 
-  // 2. Topology (/topology?mode=traffic&namespaces=...)
+  // 2. Topology (/topology?mode=resources|traffic|fleet&namespaces=...)
   if (root === 'topology') {
-    const mode = parsed.searchParams.get('mode')
+    const mode = (parsed.searchParams.get('mode') || '').toLowerCase()
+    const kindName =
+      mode === 'traffic'
+        ? 'Traffic-Topologie'
+        : mode === 'fleet'
+          ? 'Fleet-Topologie'
+          : 'Topologie'
     return {
       routePath,
       category: 'topology',
-      kindName: mode === 'traffic' ? 'Traffic-Topologie' : 'Topologie',
+      kindName,
       namespaces: queryNamespaces,
       isClusterScoped: false
     }

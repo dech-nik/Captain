@@ -37,7 +37,7 @@ describe('radar-route hierarchy parser & view builder', () => {
     expect(normalizeRadarRoutePath('')).toBe('/')
   })
 
-  it('parses overview and topology routes without redundant abbreviations', () => {
+  it('parses overview and topology routes across resources, traffic, and fleet modes', () => {
     const home = parseRadarRoute('/')
     expect(home.category).toBe('overview')
     expect(home.kindName).toBe('Übersicht')
@@ -48,6 +48,10 @@ describe('radar-route hierarchy parser & view builder', () => {
     expect(topo.category).toBe('topology')
     expect(topo.kindName).toBe('Traffic-Topologie')
     expect(topo.namespaces).toEqual(['payments', 'checkout'])
+
+    const fleet = parseRadarRoute('/topology?mode=fleet')
+    expect(fleet.category).toBe('topology')
+    expect(fleet.kindName).toBe('Fleet-Topologie')
   })
 
   it('parses resource lists and focused resource drawers cleanly', () => {

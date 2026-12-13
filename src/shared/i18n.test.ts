@@ -16,6 +16,7 @@ describe('UI language catalog', () => {
   it('shows saved German view labels in the selected language', () => {
     expect(localizeKindName('Übersicht', 'en')).toBe('Overview')
     expect(localizeKindName('Overview', 'de')).toBe('Übersicht')
+    expect(localizeKindName('Fleet-Topologie', 'en')).toBe('Fleet topology')
     expect(localizeKindName('Certificates', 'de')).toBe('Certificates')
   })
 })
