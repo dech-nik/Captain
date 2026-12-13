@@ -175,12 +175,18 @@ describe('radar-route hierarchy parser & view builder', () => {
     expect(twoSegmentNode.isClusterScoped).toBe(true)
   })
 
-  it('parses helm, gitops, and custom resource routes', () => {
+  it('parses helm, gitops, applications, issues, cost, capacity, cnpg, compare, and investigations routes', () => {
     const helm = parseRadarRoute('/helm?release=monitoring/kube-prometheus')
     expect(helm.category).toBe('helm')
     expect(helm.kindName).toBe('Helm Release')
     expect(helm.targetName).toBe('kube-prometheus')
     expect(helm.namespaces).toEqual(['monitoring'])
+
+    const helmCompare = parseRadarRoute('/helm/compare?release=monitoring/kube-prometheus&revision1=1&revision2=2')
+    expect(helmCompare.category).toBe('helm')
+    expect(helmCompare.kindName).toBe('Helm-Vergleich')
+    expect(helmCompare.targetName).toBe('kube-prometheus')
+    expect(helmCompare.namespaces).toEqual(['monitoring'])
 
     const gitops = parseRadarRoute('/gitops/detail/applications/argocd/billing-stack')
     expect(gitops.category).toBe('gitops')
@@ -188,9 +194,59 @@ describe('radar-route hierarchy parser & view builder', () => {
     expect(gitops.targetName).toBe('billing-stack')
     expect(gitops.namespaces).toEqual(['argocd'])
 
-    const crd = parseRadarRoute('/resources/certificates?apiGroup=cert-manager.io', 'Certificates · Radar')
-    expect(crd.category).toBe('config')
-    expect(crd.kindName).toBe('Certificates')
+    const gitopsCluster = parseRadarRoute('/gitops/detail/kustomizations/_/flux-system')
+    expect(gitopsCluster.category).toBe('gitops')
+    expect(gitopsCluster.kindName).toBe('Kustomization')
+    expect(gitopsCluster.targetName).toBe('flux-system')
+    expect(gitopsCluster.isClusterScoped).toBe(true)
+
+    const focusedIssue = parseRadarRoute(
+      '/issues?kind=Ingress&apiGroup=networking.k8s.io&resource=edge/broken-ing'
+    )
+    expect(focusedIssue.category).toBe('issues')
+    expect(focusedIssue.kindName).toBe('Probleme')
+    expect(focusedIssue.targetName).toBe('broken-ing')
+    expect(focusedIssue.namespaces).toEqual(['edge'])
+
+    const rightsizing = parseRadarRoute('/cost/rightsizing?namespaces=payments')
+    expect(rightsizing.category).toBe('cost')
+    expect(rightsizing.kindName).toBe('Rightsizing')
+    expect(rightsizing.isClusterScoped).toBe(false)
+    expect(rightsizing.namespaces).toEqual(['payments'])
+
+    const capacity = parseRadarRoute('/capacity/pools/general-purpose/members')
+    expect(capacity.category).toBe('capacity')
+    expect(capacity.kindName).toBe('NodePool')
+    expect(capacity.targetName).toBe('general-purpose')
+    expect(capacity.isClusterScoped).toBe(true)
+    expect(capacity.namespaces).toEqual([])
+
+    const capacityDemand = parseRadarRoute('/capacity/demand')
+    expect(capacityDemand.category).toBe('capacity')
+    expect(capacityDemand.kindName).toBe('Kapazitätsbedarf')
+    expect(capacityDemand.isClusterScoped).toBe(true)
+
+    const cnpgScreen = parseRadarRoute('/cnpg/protection?namespaces=db')
+    expect(cnpgScreen.category).toBe('database')
+    expect(cnpgScreen.kindName).toBe('CNPG Backups')
+    expect(cnpgScreen.namespaces).toEqual(['db'])
+
+    const cnpgDetail = parseRadarRoute('/cnpg/clusters/db/orders-pg')
+    expect(cnpgDetail.category).toBe('database')
+    expect(cnpgDetail.kindName).toBe('PG Cluster')
+    expect(cnpgDetail.targetName).toBe('orders-pg')
+    expect(cnpgDetail.namespaces).toEqual(['db'])
+
+    const compare = parseRadarRoute('/compare?kind=ingresses&a=edge/ing-v1&b=edge/ing-v2')
+    expect(compare.category).toBe('compare')
+    expect(compare.kindName).toBe('Ingress')
+    expect(compare.targetName).toBe('ing-v1 ↔ ing-v2')
+    expect(compare.namespaces).toEqual(['edge'])
+
+    const investigation = parseRadarRoute('/investigations/run-42')
+    expect(investigation.category).toBe('investigations')
+    expect(investigation.kindName).toBe('Untersuchung')
+    expect(investigation.targetName).toBe('run-42')
   })
 
   it('disambiguates shared resource names by apiGroup and handles custom CRDs without bare Radar titles', () => {
