@@ -1327,9 +1327,9 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
     }
   }
 
-  // 4. Resources list or detail drawer: /resources/:plural?resource=ns/name&namespaces=...
+  // 4. Resources list or detail drawer: /resources/:plural?resource=ns/name&apiGroup=...&namespaces=...
   if (root === 'resources') {
-    const pluralSlug = (segments[1] || '').toLowerCase()
+    const pluralSlug = segments[1] || ''
     const focused = parseResourceQueryTarget(parsed.searchParams.get('resource'))
     const namespaces = focused.namespace
       ? Array.from(new Set([focused.namespace, ...queryNamespaces]))
@@ -1345,7 +1345,7 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
       }
     }
 
-    const spec = K8S_PLURAL_SPECS[pluralSlug]
+    const spec = resolveResourceSpec(pluralSlug, apiGroup)
     if (spec) {
       return {
         routePath,
@@ -1357,10 +1357,10 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
       }
     }
 
-    const cleanPageTitle = pageTitle?.replace(/\s*[·|-]\s*Radar$/i, '').trim()
+    const cleanPageTitle = sanitizePageTitle(pageTitle)
     return {
       routePath,
-      category: 'crd',
+      category: inferCategoryFromApiGroup(apiGroup),
       kindName: cleanPageTitle || humanizeResourcePlural(pluralSlug),
       targetName: focused.name,
       namespaces,

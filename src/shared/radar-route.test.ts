@@ -54,7 +54,7 @@ describe('radar-route hierarchy parser & view builder', () => {
     expect(fleet.kindName).toBe('Fleet-Topologie')
   })
 
-  it('parses resource lists and focused resource drawers cleanly', () => {
+  it('parses resource lists and focused resource drawers cleanly across core categories', () => {
     const deployList = parseRadarRoute('/resources/deployments?namespaces=payments')
     expect(deployList.category).toBe('workloads')
     expect(deployList.kindName).toBe('Deployments')
@@ -193,6 +193,31 @@ describe('radar-route hierarchy parser & view builder', () => {
     expect(crd.kindName).toBe('Certificates')
   })
 
+  it('disambiguates shared resource names by apiGroup and handles custom CRDs without bare Radar titles', () => {
+    const cnpgClusters = parseRadarRoute('/resources/clusters?apiGroup=postgresql.cnpg.io&namespaces=db')
+    expect(cnpgClusters.category).toBe('database')
+    expect(cnpgClusters.kindName).toBe('PG Clusters')
+
+    const capiClusters = parseRadarRoute('/resources/clusters?apiGroup=cluster.x-k8s.io')
+    expect(capiClusters.category).toBe('capacity')
+    expect(capiClusters.kindName).toBe('Clusters')
+
+    const cert = parseRadarRoute('/resources/certificates?apiGroup=cert-manager.io', 'Certificates · Radar')
+    expect(cert.category).toBe('config')
+    expect(cert.kindName).toBe('Certificates')
+
+    const customCrd = parseRadarRoute('/resources/widgets?apiGroup=acme.example.com', 'Widgets · Radar')
+    expect(customCrd.category).toBe('crd')
+    expect(customCrd.kindName).toBe('Widgets')
+
+    const customCrdBareTitle = parseRadarRoute('/resources/my-widgets?apiGroup=acme.example.com', 'Radar')
+    expect(customCrdBareTitle.category).toBe('crd')
+    expect(customCrdBareTitle.kindName).toBe('My Widgets')
+
+    const unknownNetCrd = parseRadarRoute('/resources/customroutes?apiGroup=custom.networking.example.io')
+    expect(unknownNetCrd.category).toBe('network')
+    expect(unknownNetCrd.kindName).toBe('Customroutes')
+  })
   it('builds WorkspaceViewRef with Teleport cluster display names and compares destinations', () => {
     const view = buildWorkspaceViewRef({
       id: 'v1',
