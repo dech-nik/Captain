@@ -146,7 +146,7 @@ describe('radar-route hierarchy parser & view builder', () => {
     expect(clusterRole.isClusterScoped).toBe(true)
     expect(clusterRole.namespaces).toEqual([])
   })
-  it('parses fullscreen workload routes and marks cluster-scoped resources', () => {
+  it('parses fullscreen workload routes in plural, singular, and 2-segment cluster-scoped forms', () => {
     const workload = parseRadarRoute('/workload/deployments/payments/checkout-api?tab=logs')
     expect(workload.category).toBe('workloads')
     expect(workload.kindName).toBe('Deployment')
@@ -154,12 +154,25 @@ describe('radar-route hierarchy parser & view builder', () => {
     expect(workload.namespaces).toEqual(['payments'])
     expect(workload.isClusterScoped).toBe(false)
 
+    const singularIngress = parseRadarRoute('/workload/Ingress/edge/public-gateway')
+    expect(singularIngress.category).toBe('network')
+    expect(singularIngress.kindName).toBe('Ingress')
+    expect(singularIngress.targetName).toBe('public-gateway')
+    expect(singularIngress.namespaces).toEqual(['edge'])
+
     const nodeWorkload = parseRadarRoute('/workload/nodes/_/worker-node-01')
     expect(nodeWorkload.category).toBe('nodes')
     expect(nodeWorkload.kindName).toBe('Node')
     expect(nodeWorkload.targetName).toBe('worker-node-01')
     expect(nodeWorkload.namespaces).toEqual([])
     expect(nodeWorkload.isClusterScoped).toBe(true)
+
+    const twoSegmentNode = parseRadarRoute('/workload/Node/worker-node-02')
+    expect(twoSegmentNode.category).toBe('nodes')
+    expect(twoSegmentNode.kindName).toBe('Node')
+    expect(twoSegmentNode.targetName).toBe('worker-node-02')
+    expect(twoSegmentNode.namespaces).toEqual([])
+    expect(twoSegmentNode.isClusterScoped).toBe(true)
   })
 
   it('parses helm, gitops, and custom resource routes', () => {

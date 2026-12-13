@@ -1294,26 +1294,36 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
     }
   }
 
-  // 3. Fullscreen Workload route: /workload/:kind/:namespace/:name
+  // 3. Fullscreen Workload route:
+  //    - /workload/:kind/:namespace/:name
+  //    - /workload/:kind/_/:name (cluster-scoped sentinel)
+  //    - /workload/:kind/:name (2-segment cluster-scoped shorthand)
   if (root === 'workload') {
-    const kindSlug = (segments[1] || '').toLowerCase()
-    const isSentinelClusterScope = segments[2] === '_'
-    const nsSegment = segments[2] && !isSentinelClusterScope ? segments[2] : undefined
-    const targetName = segments.slice(3).join('/') || undefined
-    const spec = K8S_PLURAL_SPECS[kindSlug]
-    const namespaces = nsSegment
-      ? Array.from(new Set([nsSegment, ...queryNamespaces]))
-      : isSentinelClusterScope
-        ? []
+    const kindSlug = segments[1] || ''
+    const hasNamespaceSegment = segments.length >= 4
+    const isSentinelClusterScope = hasNamespaceSegment && segments[2] === '_'
+    const nsSegment =
+      hasNamespaceSegment && segments[2] && !isSentinelClusterScope ? segments[2] : undefined
+    const targetName = hasNamespaceSegment
+      ? segments.slice(3).join('/') || undefined
+      : segments[2] || undefined
+    const spec = resolveResourceSpec(kindSlug, apiGroup)
+    const isClusterScoped = Boolean(
+      spec?.clusterScoped || isSentinelClusterScope || (!hasNamespaceSegment && Boolean(targetName))
+    )
+    const namespaces = isClusterScoped
+      ? []
+      : nsSegment
+        ? Array.from(new Set([nsSegment, ...queryNamespaces]))
         : queryNamespaces
 
     return {
       routePath,
-      category: spec?.category ?? 'workloads',
+      category: spec?.category ?? (apiGroup ? inferCategoryFromApiGroup(apiGroup) : 'workloads'),
       kindName: spec ? spec.singular : humanizeResourcePlural(kindSlug),
       targetName,
       namespaces,
-      isClusterScoped: Boolean(spec?.clusterScoped || isSentinelClusterScope)
+      isClusterScoped
     }
   }
 
