@@ -1,7 +1,9 @@
 import { BaseWindow, Event as ElectronEvent, Input, shell, WebContentsView } from 'electron'
 import { EventEmitter } from 'node:events'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { needsHardReloadForNavigation, normalizeRadarRoutePath } from '@shared/radar-route'
+import { installViewNavigationGuards } from './navigation'
 
 const RADAR_BASE_TRANSITION_CSS = 'html { transition: filter 130ms cubic-bezier(0.16, 1, 0.3, 1); }'
 const RADAR_BLUR_ACTIVE_CSS =
@@ -18,6 +20,7 @@ export class WindowComposer extends EventEmitter {
   public readonly overlayView: WebContentsView
   private overlayVisible = true
   private loadedRadarUrl: string | null = null
+  private loadedOverlayUrl: string | null = null
   private blurCssKey: string | null = null
   private wantRadarBlur = false
   private blurSyncPromise: Promise<void> = Promise.resolve()
@@ -79,19 +82,21 @@ export class WindowComposer extends EventEmitter {
   }
 
   private setupNavigationGuards(): void {
-    // Open external documentation / GitHub links from Radar in the OS default browser
-    this.radarView.webContents.setWindowOpenHandler(({ url }) => {
-      if (url.startsWith('http://127.0.0.1:') || url.startsWith('http://localhost:')) {
-        return { action: 'allow' }
-      }
-      shell.openExternal(url).catch(() => {})
-      return { action: 'deny' }
-    })
+    const openExternal = (url: string): void => {
+      void shell.openExternal(url).catch(() => {})
+    }
 
-    this.overlayView.webContents.setWindowOpenHandler(({ url }) => {
-      shell.openExternal(url).catch(() => {})
-      return { action: 'deny' }
-    })
+    installViewNavigationGuards(
+      this.radarView.webContents,
+      () => this.loadedRadarUrl,
+      openExternal
+    )
+
+    installViewNavigationGuards(
+      this.overlayView.webContents,
+      () => this.loadedOverlayUrl,
+      openExternal
+    )
   }
 
   private setupRadarNavigationTracking(): void {
@@ -249,9 +254,12 @@ export class WindowComposer extends EventEmitter {
 
   public async loadOverlayUI(): Promise<void> {
     if (process.env.ELECTRON_RENDERER_URL) {
+      this.loadedOverlayUrl = process.env.ELECTRON_RENDERER_URL
       await this.overlayView.webContents.loadURL(process.env.ELECTRON_RENDERER_URL)
     } else {
-      await this.overlayView.webContents.loadFile(join(__dirname, '../renderer/index.html'))
+      const indexPath = join(__dirname, '../renderer/index.html')
+      this.loadedOverlayUrl = pathToFileURL(indexPath).toString()
+      await this.overlayView.webContents.loadFile(indexPath)
     }
     if (!this.baseWindow.isDestroyed() && !this.baseWindow.isVisible()) {
       this.baseWindow.show()
