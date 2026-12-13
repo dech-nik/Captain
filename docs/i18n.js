@@ -25,9 +25,7 @@ window.CAPTAIN_TRANSLATIONS = {
     "overview.lead":
       'A desktop launcher for <a href="https://github.com/skyhook-io/radar" target="_blank" rel="noopener noreferrer">Radar</a> with native in-app <a href="https://goteleport.com/" target="_blank" rel="noopener noreferrer">Teleport</a> sign-in through <code>tsh</code>.',
     "overview.install_cta": "Install Captain",
-    "overview.suggest_change": "Suggest a change",
-    "overview.copy_md": "Copy Markdown",
-    "overview.copied_md": "Copied Markdown",
+    "overview.report_issue": "Report an issue",
     "overview.changelog": "Changelog",
     "overview.p1":
       "Captain starts <code>radar</code> (or <code>kubectl-radar</code>) locally and signs you in to Teleport through the system <code>tsh</code> CLI. When a Teleport session is missing, expired, or revoked, Captain opens a sign-in screen directly inside the app — password, hardware security key, and one-time code stay there, with no browser window and no Teleport Connect.",
@@ -130,7 +128,7 @@ window.CAPTAIN_TRANSLATIONS = {
     "license.external":
       "<code>tsh</code> and Radar are not included in Captain downloads. They run from your local installation, so Captain does not redistribute them.",
 
-    "footer.copy": "Captain · 0BSD License",
+    "footer.license": "0BSD License",
     "footer.contributing": "Contributing"
   },
   de: {
@@ -159,9 +157,7 @@ window.CAPTAIN_TRANSLATIONS = {
     "overview.lead":
       'Ein Desktop-Launcher für <a href="https://github.com/skyhook-io/radar" target="_blank" rel="noopener noreferrer">Radar</a> mit integrierter <a href="https://goteleport.com/" target="_blank" rel="noopener noreferrer">Teleport</a>-Anmeldung über <code>tsh</code>.',
     "overview.install_cta": "Captain installieren",
-    "overview.suggest_change": "Änderung vorschlagen",
-    "overview.copy_md": "Markdown kopieren",
-    "overview.copied_md": "Markdown kopiert",
+    "overview.report_issue": "Problem melden",
     "overview.changelog": "Changelog",
     "overview.p1":
       "Captain startet <code>radar</code> (oder <code>kubectl-radar</code>) lokal und meldet dich über die installierte <code>tsh</code>-CLI bei Teleport an. Fehlt die Sitzung, ist sie abgelaufen oder widerrufen, öffnet Captain die Anmeldung direkt in der App — Passwort, Security-Key und Einmalcode bleiben dort, ganz ohne Browserfenster und ohne Teleport Connect.",
@@ -264,7 +260,7 @@ window.CAPTAIN_TRANSLATIONS = {
     "license.external":
       "<code>tsh</code> und Radar sind nicht im Download enthalten. Sie laufen aus deiner lokalen Installation, Captain gibt sie nicht weiter.",
 
-    "footer.copy": "Captain · 0BSD-Lizenz",
+    "footer.license": "0BSD-Lizenz",
     "footer.contributing": "Mitwirken"
   }
 };

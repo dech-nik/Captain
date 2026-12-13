@@ -241,12 +241,14 @@
   /* ── Sidebar, Accordion Groups & Sliding Active Indicator ────────── */
   function toggleDesktopSidebar() {
     var shell = document.getElementById("docs-shell");
-    var btn = document.getElementById("sidebar-toggle-btn");
+    var collapseBtn = document.getElementById("sidebar-collapse-btn");
+    var expandBtn = document.getElementById("sidebar-expand-btn");
     if (!shell) return;
     var collapsed = shell.classList.toggle("is-sidebar-collapsed");
-    if (btn) btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    if (collapseBtn) collapseBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    if (expandBtn) expandBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
     if (!collapsed) {
-      setTimeout(positionTocSlider, 220);
+      setTimeout(positionTocSlider, 240);
     }
   }
 
@@ -454,65 +456,439 @@
     });
   }
 
-  function copyPageMarkdown(button) {
-    var versionEl = document.querySelector("[data-live-version]");
-    var ver = versionEl ? versionEl.textContent.trim() : "v1.2.0";
-    var md =
-      currentLang === "de"
-        ? [
-            "# Captain (" + ver + ")",
-            "",
-            "Desktop-Launcher für Radar (https://github.com/skyhook-io/radar) mit integrierter Teleport-Anmeldung über `tsh`.",
-            "",
-            "## Voraussetzungen",
-            "- `tsh` (Teleport CLI) im `PATH` oder in den Captain-Einstellungen",
-            "- `radar` oder `kubectl-radar` im `PATH` oder in den Captain-Einstellungen",
-            "- Bestehende Kubeconfig (`~/.kube/config` oder `KUBECONFIG`)",
-            "",
-            "## Tastenkürzel",
-            "- `Cmd/Ctrl + P` — Ansichts-Paletten ein-/ausblenden",
-            "- `Alt + 1–5` — Direkt zu Slot 1–5 springen",
-            "- `Cmd/Ctrl + ,` — Captain-Einstellungen",
-            "- `Cmd/Ctrl + Shift + L` — Teleport-Anmeldung starten",
-            "- `Cmd/Ctrl + Shift + R` — Cluster neu verbinden",
-            "",
-            "## Links",
-            "- Dokumentation: https://dech-nik.github.io/Captain/",
-            "- Repository: https://github.com/dech-nik/Captain",
-            "- Releases: https://github.com/dech-nik/Captain/releases"
-          ].join("\n")
-        : [
-            "# Captain (" + ver + ")",
-            "",
-            "Desktop launcher for Radar (https://github.com/skyhook-io/radar) with native in-app Teleport sign-in via `tsh`.",
-            "",
-            "## Prerequisites",
-            "- `tsh` (Teleport CLI) on `PATH` or configured in Captain settings",
-            "- `radar` or `kubectl-radar` on `PATH` or configured in Captain settings",
-            "- Existing kubeconfig (`~/.kube/config` or `KUBECONFIG`)",
-            "",
-            "## Keyboard Shortcuts",
-            "- `Cmd/Ctrl + P` — Toggle 5-slot view palettes",
-            "- `Alt + 1–5` — Jump directly to slot 1–5",
-            "- `Cmd/Ctrl + ,` — Captain settings",
-            "- `Cmd/Ctrl + Shift + L` — Start Teleport sign-in",
-            "- `Cmd/Ctrl + Shift + R` — Refresh active cluster",
-            "",
-            "## Links",
-            "- Documentation: https://dech-nik.github.io/Captain/",
-            "- Repository: https://github.com/dech-nik/Captain",
-            "- Releases: https://github.com/dech-nik/Captain/releases"
-          ].join("\n");
+  /* ── Interactive Nautical Chart & Radar Canvas (Header & Footer) ─── */
+  function initNauticalCanvas(canvas) {
+    var host = canvas.parentElement;
+    var ctx = canvas.getContext("2d");
+    if (!host || !ctx) return;
 
-    writeClipboard(md, function () {
-      if (!button) return;
-      var span = button.querySelector("span");
-      if (span) span.textContent = t("overview.copied_md");
-      button.classList.add("is-done");
-      setTimeout(function () {
-        if (span) span.textContent = t("overview.copy_md");
-        button.classList.remove("is-done");
-      }, 1800);
+    var reducedMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var width = 0;
+    var height = 0;
+    var dpr = 1;
+    var visible = true;
+    var rafId = 0;
+
+    var pointerActive = false;
+    var hoverAlpha = 0;
+    var targetX = 0;
+    var targetY = 0;
+    var smoothX = 0;
+    var smoothY = 0;
+    var reticleAngle = 0;
+    var lastRippleAt = 0;
+
+    var waypoints = [];
+    var ripples = [];
+
+    function seedWaypoints() {
+      var count = Math.max(14, Math.min(28, Math.round(width / 54)));
+      waypoints = [];
+      for (var i = 0; i < count; i++) {
+        var frac = (i + 0.5) / count;
+        var baseX = frac * width + (Math.sin(i * 4.1) * 18);
+        var baseY = (0.18 + ((i * 37) % 64) / 100) * height;
+        waypoints.push({
+          baseX: baseX,
+          baseY: baseY,
+          x: baseX,
+          y: baseY,
+          phase: i * 1.13,
+          speed: 0.32 + (i % 5) * 0.08,
+          ampX: 5 + (i % 3) * 3,
+          ampY: 3 + (i % 4) * 1.8,
+          kind: i % 5 === 0 ? "helm" : i % 2 === 0 ? "emerald" : "sky",
+          radius: i % 5 === 0 ? 2.6 : 1.7
+        });
+      }
+    }
+
+    function resize() {
+      var rect = host.getBoundingClientRect();
+      width = Math.max(1, Math.round(rect.width));
+      height = Math.max(1, Math.round(rect.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!pointerActive) {
+        smoothX = targetX = width * 0.5;
+        smoothY = targetY = height * 0.5;
+      }
+      seedWaypoints();
+      draw(performance.now());
+    }
+
+    function spawnRipple(x, y, maxRadius) {
+      ripples.push({
+        x: x,
+        y: y,
+        r: 6,
+        maxR: maxRadius || 120,
+        alpha: 0.55
+      });
+      if (ripples.length > 6) ripples.shift();
+    }
+
+    function drawStaticArcs(tSec) {
+      ctx.save();
+      ctx.lineWidth = 1;
+      // Subtle maritime compass arcs anchoring left & right edges
+      var leftX = width * 0.12;
+      var rightX = width * 0.88;
+      var cy = height * 0.5;
+      var drift = reducedMotion ? 0 : Math.sin(tSec * 0.35) * 0.08;
+
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.09)";
+      ctx.beginPath();
+      ctx.arc(leftX, cy, Math.max(height * 1.15, 78), -0.9 + drift, 0.9 + drift);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+      ctx.setLineDash([4, 6]);
+      ctx.beginPath();
+      ctx.arc(leftX, cy, Math.max(height * 1.65, 118), -0.7 - drift, 0.7 - drift);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.09)";
+      ctx.beginPath();
+      ctx.arc(rightX, cy, Math.max(height * 1.25, 86), Math.PI - 0.85 - drift, Math.PI + 0.85 - drift);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawGrid() {
+      var step = 32;
+      ctx.save();
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "rgba(52, 211, 153, 0.048)";
+      ctx.beginPath();
+      for (var gx = step; gx < width; gx += step) {
+        ctx.moveTo(gx + 0.5, 0);
+        ctx.lineTo(gx + 0.5, height);
+      }
+      for (var gy = step; gy < height; gy += step) {
+        ctx.moveTo(0, gy + 0.5);
+        ctx.lineTo(width, gy + 0.5);
+      }
+      ctx.stroke();
+
+      // Reactive chart intersections around cursor
+      if (hoverAlpha > 0.01) {
+        var reach = 195;
+        var minX = Math.max(step, Math.floor((smoothX - reach) / step) * step);
+        var maxX = Math.min(width - step, Math.ceil((smoothX + reach) / step) * step);
+        var minY = Math.max(0, Math.floor((smoothY - reach) / step) * step);
+        var maxY = Math.min(height, Math.ceil((smoothY + reach) / step) * step);
+
+        for (var x = minX; x <= maxX; x += step) {
+          for (var y = minY; y <= maxY; y += step) {
+            var dx = x - smoothX;
+            var dy = y - smoothY;
+            var dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < reach) {
+              var intensity = (1 - dist / reach) * hoverAlpha;
+              var crossSize = 2.2 + intensity * 2.2;
+              ctx.strokeStyle =
+                dist < reach * 0.5
+                  ? "rgba(52, 211, 153, " + (intensity * 0.52).toFixed(3) + ")"
+                  : "rgba(56, 189, 248, " + (intensity * 0.36).toFixed(3) + ")";
+              ctx.beginPath();
+              ctx.moveTo(x - crossSize, y + 0.5);
+              ctx.lineTo(x + crossSize, y + 0.5);
+              ctx.moveTo(x + 0.5, y - crossSize);
+              ctx.lineTo(x + 0.5, y + crossSize);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    function draw(now) {
+      var tSec = now * 0.001;
+      ctx.clearRect(0, 0, width, height);
+
+      // Ease cursor & hover alpha
+      var targetAlpha = pointerActive ? 1 : 0;
+      hoverAlpha += (targetAlpha - hoverAlpha) * (pointerActive ? 0.16 : 0.07);
+      var prevX = smoothX;
+      var prevY = smoothY;
+      smoothX += (targetX - smoothX) * 0.16;
+      smoothY += (targetY - smoothY) * 0.16;
+      var vx = smoothX - prevX;
+      var vy = smoothY - prevY;
+      var speed = Math.sqrt(vx * vx + vy * vy);
+      reticleAngle += 0.012 + Math.min(speed * 0.015, 0.08);
+
+      drawStaticArcs(tSec);
+      drawGrid();
+
+      // Atmospheric cursor beacon glow
+      if (hoverAlpha > 0.01) {
+        var glow = ctx.createRadialGradient(smoothX, smoothY, 4, smoothX, smoothY, 175);
+        glow.addColorStop(0, "rgba(16, 185, 129, " + (0.22 * hoverAlpha).toFixed(3) + ")");
+        glow.addColorStop(0.45, "rgba(14, 165, 233, " + (0.10 * hoverAlpha).toFixed(3) + ")");
+        glow.addColorStop(1, "rgba(14, 165, 233, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      // Update waypoints along calm maritime currents
+      for (var i = 0; i < waypoints.length; i++) {
+        var wp = waypoints[i];
+        var waveX = reducedMotion ? 0 : Math.sin(tSec * wp.speed + wp.phase) * wp.ampX;
+        var waveY = reducedMotion ? 0 : Math.cos(tSec * wp.speed * 0.85 + wp.phase) * wp.ampY;
+        var x = wp.baseX + waveX;
+        var y = wp.baseY + waveY;
+
+        // Subtle magnetic lean toward cursor
+        if (hoverAlpha > 0.02) {
+          var mdx = smoothX - x;
+          var mdy = smoothY - y;
+          var mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+          if (mdist > 8 && mdist < 150) {
+            var pull = (1 - mdist / 150) * 6 * hoverAlpha;
+            x += (mdx / mdist) * pull;
+            y += (mdy / mdist) * pull;
+          }
+        }
+        wp.x = x;
+        wp.y = y;
+      }
+
+      // Subtle shipping-lane links between nearby waypoints
+      ctx.save();
+      ctx.lineWidth = 1;
+      for (var a = 0; a < waypoints.length; a++) {
+        var wa = waypoints[a];
+        for (var b = a + 1; b < waypoints.length; b++) {
+          var wb = waypoints[b];
+          var ldx = wa.x - wb.x;
+          var ldy = wa.y - wb.y;
+          var ldist = Math.sqrt(ldx * ldx + ldy * ldy);
+          if (ldist < 105) {
+            var midX = (wa.x + wb.x) * 0.5;
+            var midY = (wa.y + wb.y) * 0.5;
+            var cdist = Math.sqrt((midX - smoothX) * (midX - smoothX) + (midY - smoothY) * (midY - smoothY));
+            var boost = hoverAlpha > 0.01 && cdist < 180 ? (1 - cdist / 180) * hoverAlpha * 0.22 : 0;
+            var lineAlpha = (1 - ldist / 105) * 0.09 + boost;
+            ctx.strokeStyle = "rgba(56, 189, 248, " + lineAlpha.toFixed(3) + ")";
+            ctx.beginPath();
+            ctx.moveTo(wa.x, wa.y);
+            ctx.lineTo(wb.x, wb.y);
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.restore();
+
+      // Dynamic radar sightlines & glowing waypoints
+      var sightReach = 175;
+      for (var j = 0; j < waypoints.length; j++) {
+        var node = waypoints[j];
+        var ndx = node.x - smoothX;
+        var ndy = node.y - smoothY;
+        var ndist = Math.sqrt(ndx * ndx + ndy * ndy);
+        var prox = hoverAlpha > 0.01 && ndist < sightReach ? (1 - ndist / sightReach) * hoverAlpha : 0;
+
+        if (prox > 0.02) {
+          ctx.save();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle =
+            node.kind === "sky"
+              ? "rgba(56, 189, 248, " + (prox * 0.42).toFixed(3) + ")"
+              : "rgba(52, 211, 153, " + (prox * 0.48).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.moveTo(smoothX, smoothY);
+          ctx.lineTo(node.x, node.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw waypoint marker
+        var baseA = 0.22 + prox * 0.72;
+        ctx.save();
+        if (node.kind === "helm") {
+          ctx.strokeStyle = "rgba(52, 211, 153, " + baseA.toFixed(3) + ")";
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.radius + prox * 2.2, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = "rgba(110, 231, 183, " + Math.min(1, baseA + 0.15).toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, 1.1, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle =
+            node.kind === "sky"
+              ? "rgba(56, 189, 248, " + baseA.toFixed(3) + ")"
+              : "rgba(52, 211, 153, " + baseA.toFixed(3) + ")";
+          ctx.beginPath();
+          ctx.arc(node.x, node.y, node.radius + prox * 1.1, 0, Math.PI * 2);
+          ctx.fill();
+          if (prox > 0.35) {
+            ctx.strokeStyle = "rgba(110, 231, 183, " + ((prox - 0.35) * 0.6).toFixed(3) + ")";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, node.radius + 4 + prox * 2, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Cursor compass-radar reticle
+      if (hoverAlpha > 0.02) {
+        ctx.save();
+        ctx.translate(smoothX, smoothY);
+
+        // Sweeping emerald sonar wedge
+        ctx.save();
+        ctx.rotate(reticleAngle);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, 32, -0.35, 0.35);
+        ctx.closePath();
+        var wedgeGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, 32);
+        wedgeGrad.addColorStop(0, "rgba(52, 211, 153, " + (0.24 * hoverAlpha).toFixed(3) + ")");
+        wedgeGrad.addColorStop(1, "rgba(52, 211, 153, 0)");
+        ctx.fillStyle = wedgeGrad;
+        ctx.fill();
+
+        // Outer dashed bearing ring
+        ctx.strokeStyle = "rgba(52, 211, 153, " + (0.34 * hoverAlpha).toFixed(3) + ")";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 32, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // Inner precision reticle + cardinal ticks
+        ctx.strokeStyle = "rgba(125, 211, 252, " + (0.45 * hoverAlpha).toFixed(3) + ")";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(0, 0, 11, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-16, 0);
+        ctx.lineTo(-11, 0);
+        ctx.moveTo(11, 0);
+        ctx.lineTo(16, 0);
+        ctx.moveTo(0, -16);
+        ctx.lineTo(0, -11);
+        ctx.moveTo(0, 11);
+        ctx.lineTo(0, 16);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // Expanding sonar ping ripples
+      for (var r = ripples.length - 1; r >= 0; r--) {
+        var rp = ripples[r];
+        rp.r += 2.6;
+        rp.alpha *= 0.945;
+        if (rp.r >= rp.maxR || rp.alpha < 0.015) {
+          ripples.splice(r, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = "rgba(52, 211, 153, " + rp.alpha.toFixed(3) + ")";
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function loop(now) {
+      if (!visible) {
+        rafId = 0;
+        return;
+      }
+      draw(now);
+      if (!reducedMotion) {
+        rafId = window.requestAnimationFrame(loop);
+      } else {
+        rafId = 0;
+      }
+    }
+
+    function start() {
+      if (rafId || !visible) return;
+      if (reducedMotion) {
+        draw(performance.now());
+      } else {
+        rafId = window.requestAnimationFrame(loop);
+      }
+    }
+
+    host.addEventListener("pointermove", function (e) {
+      var rect = host.getBoundingClientRect();
+      var nx = e.clientX - rect.left;
+      var ny = e.clientY - rect.top;
+      if (!pointerActive) {
+        smoothX = nx;
+        smoothY = ny;
+      }
+      targetX = nx;
+      targetY = ny;
+      pointerActive = true;
+
+      var now = performance.now();
+      if (!reducedMotion && now - lastRippleAt > 650) {
+        var moved = Math.hypot(nx - smoothX, ny - smoothY);
+        if (moved > 34) {
+          spawnRipple(nx, ny, 96);
+          lastRippleAt = now;
+        }
+      }
+      if (reducedMotion) draw(now);
+    });
+
+    host.addEventListener("pointerleave", function () {
+      pointerActive = false;
+      if (reducedMotion) draw(performance.now());
+    });
+
+    host.addEventListener("pointerdown", function (e) {
+      if (reducedMotion) return;
+      var rect = host.getBoundingClientRect();
+      spawnRipple(e.clientX - rect.left, e.clientY - rect.top, 145);
+    });
+
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(resize);
+      ro.observe(host);
+    } else {
+      window.addEventListener("resize", resize);
+    }
+
+    if (window.IntersectionObserver) {
+      var io = new IntersectionObserver(
+        function (entries) {
+          visible = entries[0] ? entries[0].isIntersecting : true;
+          if (visible) start();
+        },
+        { threshold: 0.01 }
+      );
+      io.observe(host);
+    }
+
+    resize();
+    start();
+  }
+
+  function initNauticalCanvases() {
+    document.querySelectorAll("[data-nautical-canvas]").forEach(function (canvas) {
+      initNauticalCanvas(canvas);
     });
   }
 
@@ -681,7 +1057,6 @@
   window.switchInstallTab = switchInstallTab;
   window.copyCode = copyCode;
   window.copyAnchor = copyAnchor;
-  window.copyPageMarkdown = copyPageMarkdown;
   window.toggleDesktopSidebar = toggleDesktopSidebar;
   window.toggleTocGroup = toggleTocGroup;
   window.toggleMobileDrawer = toggleMobileDrawer;
@@ -705,6 +1080,7 @@
     switchInstallTab(detectOS());
     updateScrollProgress();
     loadGitHubStats();
+    initNauticalCanvases();
 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", function () {
