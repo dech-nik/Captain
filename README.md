@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="README.de.md">Deutsch</a>
+  <a href="README.md">English</a> · <a href="README.de.md">Deutsch</a> · <a href="https://dech-nik.github.io/Captain/">Website</a>
 </p>
 
 <p align="center">
