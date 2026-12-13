@@ -1389,17 +1389,22 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
   // 6. GitOps (/gitops or /gitops/detail/:kind/:ns/:name)
   if (root === 'gitops') {
     const isDetail = (segments[1] || '').toLowerCase() === 'detail'
-    const detailNs = isDetail && segments[3] && segments[3] !== '_' ? segments[3] : undefined
-    const detailName = isDetail ? segments[4] : undefined
+    const detailKind = isDetail ? segments[2] : undefined
+    const isSentinelCluster = isDetail && segments[3] === '_'
+    const detailNs = isDetail && segments[3] && !isSentinelCluster ? segments[3] : undefined
+    const detailName = isDetail ? segments.slice(4).join('/') || undefined : undefined
+    const kindSpec = detailKind ? resolveResourceSpec(detailKind) : undefined
     return {
       routePath,
       category: 'gitops',
-      kindName: 'GitOps',
+      kindName: detailName && kindSpec ? kindSpec.singular : 'GitOps',
       targetName: detailName,
-      namespaces: detailNs
-        ? Array.from(new Set([detailNs, ...queryNamespaces]))
-        : queryNamespaces,
-      isClusterScoped: false
+      namespaces: isSentinelCluster
+        ? []
+        : detailNs
+          ? Array.from(new Set([detailNs, ...queryNamespaces]))
+          : queryNamespaces,
+      isClusterScoped: isSentinelCluster
     }
   }
 
