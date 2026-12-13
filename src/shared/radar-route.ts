@@ -887,6 +887,53 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
   },
 
   // Observability (Prometheus & OpenTelemetry)
+  servicemonitors: {
+    category: 'checks',
+    singular: 'ServiceMonitor',
+    pluralLabel: 'ServiceMonitors'
+  },
+  podmonitors: {
+    category: 'checks',
+    singular: 'PodMonitor',
+    pluralLabel: 'PodMonitors'
+  },
+  prometheusrules: {
+    category: 'checks',
+    singular: 'PrometheusRule',
+    pluralLabel: 'PrometheusRules'
+  },
+  alertmanagers: {
+    category: 'checks',
+    singular: 'Alertmanager',
+    pluralLabel: 'Alertmanagers'
+  },
+  prometheuses: {
+    category: 'checks',
+    singular: 'Prometheus',
+    pluralLabel: 'Prometheuses'
+  },
+  probes: {
+    category: 'checks',
+    singular: 'Probe',
+    pluralLabel: 'Probes'
+  },
+  scrapeconfigs: {
+    category: 'checks',
+    singular: 'ScrapeConfig',
+    pluralLabel: 'ScrapeConfigs'
+  },
+  opentelemetrycollectors: {
+    category: 'checks',
+    singular: 'OpenTelemetryCollector',
+    pluralLabel: 'OpenTelemetryCollectors'
+  },
+  instrumentations: {
+    category: 'checks',
+    singular: 'Instrumentation',
+    pluralLabel: 'Instrumentations'
+  },
+
+  // CustomResourceDefinitions
   customresourcedefinitions: {
     category: 'crd',
     singular: 'CustomResource',
