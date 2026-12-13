@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Captain – Desktop Launcher for Radar with In-App Teleport Sign-In</title>
+  <meta
+    name="description"
+    content="Captain is a cross-platform desktop launcher for Radar with native in-app Teleport sign-in via tsh, a local Go Kubernetes proxy, and five-slot view palettes."
+  />
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="assets/emblem.svg" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Captain – Desktop Launcher for Radar with In-App Teleport Sign-In" />
+  <meta
+    property="og:description"
+    content="Launch Radar locally with native in-app Teleport authentication (password, FIDO2 hardware key, TOTP), automatic cluster sync, and five-slot view palettes."
+  />
+  <meta property="og:url" content="https://dech-nik.github.io/Captain/" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Captain – Desktop Launcher for Radar with In-App Teleport Sign-In" />
+  <meta
+    name="twitter:description"
+    content="Cross-platform desktop workspace for Radar with native in-app Teleport sign-in and five-slot view palettes."
+  />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: [
+              "Inter",
+              "system-ui",
+              "-apple-system",
+              "BlinkMacSystemFont",
+              "sans-serif"
+            ],
+            mono: ["JetBrains Mono", "Fira Code", "ui-monospace", "monospace"]
+          },
+          colors: {
+            brand: {
+              400: "#34d399",
+              500: "#10b981",
+              600: "#059669"
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body class="bg-[#0a0a0a] text-[#ededed] font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Skip link for keyboard accessibility -->
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-emerald-500 focus:text-black focus:font-semibold focus:rounded-md focus:shadow-lg"
+    data-i18n="a11y.skip"
+  >
+    Skip to main content
+  </a>
+
+  <!-- ── NAVIGATION ────────────────────────────────────────────────── -->
+  <header>
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-[#0a0a0a]/85 backdrop-blur-md border-b border-white/[0.06]">
+      <div class="max-w-5xl mx-auto px-6 h-14 flex items-center justify-between">
+        <a href="#" class="font-semibold text-sm tracking-tight flex items-center gap-2 hover:opacity-90 transition-opacity">
+          <img src="assets/emblem.svg" alt="" class="w-6 h-5" aria-hidden="true" />
+          <span>Captain</span>
+          <span class="text-[10px] font-mono text-zinc-400 bg-white/[0.04] border border-white/[0.08] px-1.5 py-0.5 rounded">v1.2.0</span>
+        </a>
+
+        <div class="flex items-center gap-4 sm:gap-6">
+          <div class="hidden sm:flex items-center gap-6">
+            <a href="#features" class="text-xs text-zinc-400 hover:text-white transition-colors" data-i18n="nav.features">Features</a>
+            <a href="#how-it-works" class="text-xs text-zinc-400 hover:text-white transition-colors" data-i18n="nav.how">How it works</a>
+            <a href="#install" class="text-xs text-zinc-400 hover:text-white transition-colors" data-i18n="nav.install">Install</a>
+          </div>
+
+          <!-- Language Switcher -->
+          <div class="flex items-center border border-white/[0.08] rounded-md overflow-hidden bg-white/[0.02]">
+            <button
+              type="button"
+              onclick="setLang('en')"
+              id="lang-en"
+              class="lang-btn text-[11px] font-medium px-2.5 py-1.5 text-zinc-400 hover:text-white border-r border-white/[0.08] active"
+              aria-label="Switch to English"
+            >
+              EN
+            </button>
+            <button
+              type="button"
+              onclick="setLang('de')"
+              id="lang-de"
+              class="lang-btn text-[11px] font-medium px-2.5 py-1.5 text-zinc-400 hover:text-white"
+              aria-label="Zu Deutsch wechseln"
+            >
+              DE
+            </button>
+          </div>
+
+          <a
+            href="https://github.com/dech-nik/Captain"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex items-center gap-1.5 text-xs bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.08] px-3 py-1.5 rounded-md transition-colors"
+            aria-label="View Captain on GitHub"
+          >
+            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                clip-rule="evenodd"
+                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+              />
+            </svg>
+            <span>GitHub</span>
+          </a>
+
+          <!-- Mobile Menu Hamburger -->
+          <button
+            id="mobile-menu-btn"
+            type="button"
+            onclick="toggleMobileMenu()"
+            class="sm:hidden p-1.5 text-zinc-400 hover:text-white rounded-md border border-white/[0.08]"
+            aria-label="Toggle navigation menu"
+          >
+            <i id="mobile-menu-icon" data-lucide="menu" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div
+        id="mobile-menu"
+        class="hidden sm:hidden border-b border-white/[0.08] bg-[#0d1117]/95 backdrop-blur-md px-6 py-4 space-y-3"
+      >
+        <a href="#features" onclick="toggleMobileMenu(false)" class="block text-sm text-zinc-300 hover:text-emerald-400 transition-colors py-1" data-i18n="nav.features">Features</a>
+        <a href="#how-it-works" onclick="toggleMobileMenu(false)" class="block text-sm text-zinc-300 hover:text-emerald-400 transition-colors py-1" data-i18n="nav.how">How it works</a>
+        <a href="#install" onclick="toggleMobileMenu(false)" class="block text-sm text-zinc-300 hover:text-emerald-400 transition-colors py-1" data-i18n="nav.install">Install</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ── MAIN CONTENT ──────────────────────────────────────────────── -->
+  <main id="main-content" class="flex-grow">
+
+    <!-- ── HERO ─────────────────────────────────────────────────────── -->
+    <section class="relative min-h-[82vh] flex flex-col items-center justify-center text-center px-6 pt-24 pb-16 overflow-hidden">
+      <div class="hero-glow"></div>
+
+      <div class="relative z-10 max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 text-xs text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-3.5 py-1 rounded-full mb-7">
+          <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+          <span data-i18n="hero.badge">Desktop Launcher for Radar + Teleport</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.06] mb-6" data-i18n-html="hero.title">
+          Kubernetes clusters<br />
+          <span class="gradient-text">without the Teleport friction.</span>
+        </h1>
+
+        <p class="text-base sm:text-lg text-zinc-400 max-w-xl mx-auto leading-relaxed mb-9" data-i18n="hero.subtitle">
+          Captain launches Radar on your machine and signs you in to Teleport through tsh right inside the app — password, hardware key, and one-time code stay in one place.
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <a
+            href="https://github.com/dech-nik/Captain/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold text-sm px-6 py-3 rounded-lg transition-colors shadow-lg shadow-emerald-500/15"
+          >
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span data-i18n="hero.download">Download v1.2.0</span>
+          </a>
+          <a
+            href="#install"
+            class="inline-flex items-center justify-center gap-2 bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.08] text-sm px-6 py-3 rounded-lg transition-colors"
+          >
+            <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
+            <span data-i18n="hero.install">Install &amp; Setup</span>
+          </a>
+        </div>
+
+        <!-- Key Pillars -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mt-12">
+          <div class="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06]">
+            <div class="text-emerald-400 font-bold text-base">3 OS</div>
+            <div class="text-xs text-zinc-400" data-i18n="hero.stat_os">macOS · Win · Linux</div>
+          </div>
+          <div class="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06]">
+            <div class="text-emerald-400 font-bold text-base">5 Slots</div>
+            <div class="text-xs text-zinc-400" data-i18n="hero.stat_palettes">View Palettes</div>
+          </div>
+          <div class="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06]">
+            <div class="text-emerald-400 font-bold text-base">0BSD</div>
+            <div class="text-xs text-zinc-400" data-i18n="hero.stat_license">Zero Copyleft</div>
+          </div>
+          <div class="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06]">
+            <div class="text-emerald-400 font-bold text-base">EN &amp; DE</div>
+            <div class="text-xs text-zinc-400" data-i18n="hero.stat_bilingual">Bilingual UI</div>
+          </div>
+        </div>
+
+        <!-- Tech Stack Badges -->
+        <div class="mt-7 flex flex-wrap items-center justify-center gap-2">
+          <span class="text-xs text-zinc-400 bg-white/[0.04] border border-white/[0.06] px-2.5 py-1 rounded-full">Electron</span>
+          <span class="text-xs text-zinc-400 bg-white/[0.04] border border-white/[0.06] px-2.5 py-1 rounded-full">React 19</span>
+          <span class="text-xs text-zinc-400 bg-white/[0.04] border border-white/[0.06] px-2.5 py-1 rounded-full">TypeScript</span>
+          <span class="text-xs text-zinc-400 bg-white/[0.04] border border-white/[0.06] px-2.5 py-1 rounded-full">Go Proxy</span>
+          <span class="text-xs text-zinc-400 bg-white/[0.04] border border-white/[0.06] px-2.5 py-1 rounded-full">Teleport tsh</span>
+          <span class="text-xs text-zinc-400 bg-white/[0.04] border border-white/[0.06] px-2.5 py-1 rounded-full">Radar</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
