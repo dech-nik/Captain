@@ -250,6 +250,15 @@ export const ResourceCategoryIcon: React.FC<{
           <line x1="12" y1="3" x2="12" y2="21" strokeDasharray="2.5 2.5" />
         </svg>
       )
+    case 'investigations':
+      return (
+        <svg {...common}>
+          <circle cx="11" cy="11" r="7" />
+          <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          <line x1="11" y1="8" x2="11" y2="14" />
+          <line x1="8" y1="11" x2="14" y2="11" />
+        </svg>
+      )
     default:
       return (
         <svg {...common}>
