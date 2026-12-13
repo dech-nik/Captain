@@ -194,6 +194,7 @@ const en = {
   kindServiceTraffic: 'Service traffic',
   kindCapacity: 'Capacity',
   kindCost: 'Cost',
+  kindRightsizing: 'Rightsizing',
   kindUpgradeCheck: 'Upgrade check',
   kindClusterChecks: 'Cluster checks',
 
@@ -423,6 +424,7 @@ const de: Record<MessageKey, string> = {
   kindServiceTraffic: 'Service-Traffic',
   kindCapacity: 'Kapazität',
   kindCost: 'Kosten',
+  kindRightsizing: 'Rightsizing',
   kindUpgradeCheck: 'Upgrade-Prüfung',
   kindClusterChecks: 'Cluster-Checks',
 
@@ -487,6 +489,7 @@ const kindPairs: Array<[string, MessageKey]> = [
   ['Capacity', 'kindCapacity'],
   ['Kosten', 'kindCost'],
   ['Cost', 'kindCost'],
+  ['Rightsizing', 'kindRightsizing'],
   ['Upgrade-Prüfung', 'kindUpgradeCheck'],
   ['Upgrade check', 'kindUpgradeCheck'],
   ['Cluster-Checks', 'kindClusterChecks'],

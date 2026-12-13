@@ -1471,7 +1471,7 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
     return {
       routePath,
       category: 'cost',
-      kindName: root === 'capacity' ? 'Kapazität' : 'Kosten',
+      kindName: isRightsizing ? 'Rightsizing' : root === 'capacity' ? 'Kapazität' : 'Kosten',
       namespaces: root === 'cost' && !isRightsizing ? [] : queryNamespaces,
       isClusterScoped: root === 'cost' && !isRightsizing
     }
