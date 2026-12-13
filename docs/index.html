@@ -16,7 +16,7 @@
   <meta property="og:title" content="Captain — Documentation" />
   <meta
     property="og:description"
-    content="Desktop launcher for Radar with native in-app Teleport sign-in via tsh."
+    content="Desktop launcher for Radar with native in-app Teleport sign-in via tsh, five-slot view palettes, and a local Go proxy."
   />
   <meta property="og:url" content="https://dech-nik.github.io/Captain/" />
 
@@ -26,444 +26,241 @@
 <body>
   <a href="#main-content" class="skip-link" data-i18n="a11y.skip">Skip to main content</a>
 
-  <!-- Top Bar -->
+  <!-- Branded Nautical Header -->
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="#overview" class="brand-link" aria-label="Captain documentation home">
-        <img src="assets/logo-horizontal.svg" alt="Captain" class="brand-logo" />
-        <span class="version-tag">v1.2.0</span>
-      </a>
+      <div class="topbar-left">
+        <button
+          type="button"
+          id="sidebar-toggle-btn"
+          class="sidebar-toggle-btn"
+          onclick="toggleDesktopSidebar()"
+          aria-label="Toggle navigation sidebar"
+          aria-expanded="true"
+          title="Toggle sidebar"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <line x1="9" y1="3" x2="9" y2="21" />
+          </svg>
+        </button>
 
-      <div class="topbar-actions">
+        <a href="#overview" class="brand-link" aria-label="Captain documentation home">
+          <img src="assets/logo-horizontal-dark.svg" alt="Captain" class="brand-logo" />
+        </a>
+      </div>
+
+      <div class="topbar-right">
         <a
-          href="https://github.com/dech-nik/Captain/releases"
+          href="https://github.com/dech-nik/Captain/releases/latest"
           target="_blank"
           rel="noopener noreferrer"
-          class="topbar-nav-link"
-          data-i18n="nav.releases"
-        >Releases</a>
+          class="header-version-pill"
+          title="Latest release"
+        >
+          <span class="version-dot" aria-hidden="true"></span>
+          <span data-live-version>v1.2.0</span>
+        </a>
+
         <a
           href="https://github.com/dech-nik/Captain"
           target="_blank"
           rel="noopener noreferrer"
-          class="topbar-nav-link"
-        >GitHub</a>
+          class="github-stars-btn"
+          aria-label="Captain on GitHub"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+          <span class="github-label">GitHub</span>
+          <span class="stars-divider" aria-hidden="true"></span>
+          <span class="stars-count-wrap" title="GitHub Stars">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+            </svg>
+            <span id="github-stars-count">—</span>
+          </span>
+        </a>
 
         <div class="lang-switch" role="group" aria-label="Language">
-          <button
-            type="button"
-            id="lang-en"
-            class="lang-btn is-active"
-            onclick="setLang('en')"
-            aria-label="English"
-          >EN</button>
-          <button
-            type="button"
-            id="lang-de"
-            class="lang-btn"
-            onclick="setLang('de')"
-            aria-label="Deutsch"
-          >DE</button>
+          <button type="button" id="lang-en" class="lang-btn is-active" onclick="setLang('en')" aria-label="English">EN</button>
+          <button type="button" id="lang-de" class="lang-btn" onclick="setLang('de')" aria-label="Deutsch">DE</button>
         </div>
-
-        <button
-          type="button"
-          id="mobile-toc-btn"
-          class="mobile-toc-btn"
-          aria-expanded="false"
-          aria-controls="mobile-toc-drawer"
-          onclick="toggleMobileToc()"
-        >
-          <span data-i18n="nav.contents">Contents</span>
-        </button>
       </div>
     </div>
-
-    <!-- Mobile TOC Drawer -->
-    <nav id="mobile-toc-drawer" class="mobile-toc-drawer" aria-label="Table of contents">
-      <ul class="toc-list">
-        <li><a href="#overview" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.overview">Overview</a></li>
-        <li><a href="#prerequisites" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.prerequisites">Prerequisites</a></li>
-        <li><a href="#installation" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.installation">Installation</a></li>
-        <li><a href="#teleport" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.teleport">Teleport sign-in</a></li>
-        <li><a href="#palettes" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.palettes">View palettes</a></li>
-        <li><a href="#shortcuts" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.shortcuts">Keyboard shortcuts</a></li>
-        <li><a href="#architecture" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.architecture">Architecture</a></li>
-        <li><a href="#source" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.source">Building from source</a></li>
-        <li><a href="#licensing" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.licensing">Licensing</a></li>
-      </ul>
-    </nav>
   </header>
 
-  <div class="docs-shell">
-    <!-- Sticky Sidebar TOC -->
-    <aside class="sidebar" aria-label="Table of contents">
-      <p class="sidebar-label" data-i18n="nav.contents">On this page</p>
-      <nav>
-        <ul class="toc-list">
-          <li><a href="#overview" class="toc-link is-active" data-i18n="toc.overview">Overview</a></li>
-          <li><a href="#prerequisites" class="toc-link" data-i18n="toc.prerequisites">Prerequisites</a></li>
-          <li><a href="#installation" class="toc-link" data-i18n="toc.installation">Installation</a></li>
-          <li><a href="#teleport" class="toc-link" data-i18n="toc.teleport">Teleport sign-in</a></li>
-          <li><a href="#palettes" class="toc-link" data-i18n="toc.palettes">View palettes</a></li>
-          <li><a href="#shortcuts" class="toc-link" data-i18n="toc.shortcuts">Keyboard shortcuts</a></li>
-          <li><a href="#architecture" class="toc-link" data-i18n="toc.architecture">Architecture</a></li>
-          <li><a href="#source" class="toc-link" data-i18n="toc.source">Building from source</a></li>
-          <li><a href="#licensing" class="toc-link" data-i18n="toc.licensing">Licensing</a></li>
-        </ul>
-      </nav>
-    </aside>
+  <!-- Mobile / Tablet Reading-Progress & Interactive Section Slider -->
+  <div id="progress-subbar" class="progress-subbar">
+    <button
+      type="button"
+      id="progress-trigger"
+      class="progress-trigger"
+      aria-expanded="false"
+      aria-controls="mobile-drawer"
+      onclick="toggleMobileDrawer()"
+    >
+      <span class="progress-trigger-left">
+        <svg class="progress-ring" viewBox="0 0 18 18" aria-hidden="true">
+          <circle class="progress-ring-track" cx="9" cy="9" r="7" />
+          <circle id="progress-ring-fill" class="progress-ring-fill" cx="9" cy="9" r="7" />
+        </svg>
+        <span id="progress-current-label" class="progress-current-label" data-i18n="toc.overview">Overview</span>
+        <span id="progress-pct" class="progress-pct">0%</span>
+      </span>
+      <svg class="progress-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9" />
+      </svg>
+    </button>
 
-    <!-- Main Documentation Content -->
-    <main id="main-content" class="docs-content">
+    <nav id="mobile-drawer" class="mobile-drawer" aria-label="Documentation sections">
+      <div class="mobile-drawer-inner">
+        <a href="#overview" class="toc-link" onclick="toggleMobileDrawer(false)" data-i18n="toc.overview">Overview</a>
+        <a href="#prerequisites" class="toc-link" onclick="toggleMobileDrawer(false)" data-i18n="toc.prerequisites">Prerequisites</a>
+        <a href="#installation" class="toc-link" onclick="toggleMobileDrawer(false)" data-i18n="toc.installation">Installation</a>
+        <a href="#teleport" class="toc-link" onclick="toggleMobileDrawer(false)" data-i18n="toc.teleport">Teleport sign-in</a>
+        <a href="#palettes" class="toc-link" onclick="toggleMobileDrawer(false)" data-i18n="toc.palettes">View palettes</a>
+        <a href="#shortcuts" class="toc-link" onclick="toggleMobileDrawer(false)" data-i18n="toc.shortcuts">Keyboard shortcuts</a>
+        <a href="#architecture" class="toc-link" onclick="toggleMobileDrawer(false)" data-i18n="toc.architecture">Architecture</a>
+        <a href="#source" class="toc-link" onclick="toggleMobileDrawer(false)" data-i18n="toc.source">Building from source</a>
+        <a href="#licensing" class="toc-link" onclick="toggleMobileDrawer(false)" data-i18n="toc.licensing">Licensing</a>
+      </div>
+    </nav>
+  </div>
 
-      <!-- Overview -->
-      <section id="overview" class="doc-section">
-        <h1 class="doc-title">Captain</h1>
-        <p class="doc-lead" data-i18n-html="overview.lead">
-          A desktop launcher for <a href="https://github.com/skyhook-io/radar" target="_blank" rel="noopener noreferrer">Radar</a> with native in-app <a href="https://goteleport.com/" target="_blank" rel="noopener noreferrer">Teleport</a> sign-in through <code>tsh</code>.
-        </p>
+  <!-- Main Framed Documentation Shell -->
+  <div class="docs-frame">
+    <div id="docs-shell" class="docs-shell">
 
-        <div class="action-row">
-          <a
-            href="https://github.com/dech-nik/Captain/releases/latest"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-primary"
-            data-i18n="overview.download"
-          >Download v1.2.0</a>
-          <a href="#installation" class="inline-action" data-i18n="overview.install_link">Install guide</a>
-          <span class="dot-sep" aria-hidden="true">·</span>
-          <a
-            href="https://github.com/dech-nik/Captain/blob/main/CHANGELOG.md"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-action"
-            data-i18n="overview.changelog"
-          >Changelog</a>
-          <span class="dot-sep" aria-hidden="true">·</span>
-          <a
-            href="https://github.com/dech-nik/Captain"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-action"
-          >GitHub</a>
-        </div>
-
-        <p data-i18n-html="overview.p1">
-          Captain starts <code>radar</code> (or <code>kubectl-radar</code>) on your machine and signs you in to Teleport through the system <code>tsh</code> CLI. When a Teleport session is missing, expired, or revoked, Captain opens a sign-in screen directly inside the app — password, hardware security key, and one-time code stay there, with no browser window and no Teleport Connect.
-        </p>
-        <p data-i18n="overview.p2">
-          After signing in, Captain can load every Kubernetes cluster your Teleport account is allowed to use and embeds Radar behind a local loopback proxy. The Captain interface is available in English and German.
-        </p>
-      </section>
-
-      <!-- Prerequisites -->
-      <section id="prerequisites" class="doc-section">
-        <h2 data-i18n="prereq.title">Prerequisites</h2>
-        <p data-i18n-html="prereq.intro">
-          Captain does not ship Radar or <code>tsh</code>. Both must already be installed on your machine — either on <code>PATH</code> or configured in Captain settings (<kbd>Cmd/Ctrl</kbd> + <kbd>,</kbd>).
-        </p>
-
-        <div class="table-wrap">
-          <table class="doc-table">
-            <thead>
-              <tr>
-                <th data-i18n="prereq.col_tool">Tool</th>
-                <th data-i18n="prereq.col_why">Purpose</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <a href="https://goteleport.com/docs/installation/" target="_blank" rel="noopener noreferrer"><code>tsh</code></a>
-                </td>
-                <td data-i18n="prereq.tsh_desc">
-                  Performs the Teleport login and writes cluster access. Using the system binary keeps FIDO2 hardware-key support intact.
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <a href="https://github.com/skyhook-io/radar" target="_blank" rel="noopener noreferrer"><code>radar</code></a> / <code>kubectl-radar</code>
-                </td>
-                <td data-i18n="prereq.radar_desc">
-                  The local Kubernetes workspace that Captain embeds.
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <p data-i18n-html="prereq.kubeconfig">
-          Captain reads cluster contexts from your existing kubeconfig (<code>~/.kube/config</code> or <code>KUBECONFIG</code>).
-        </p>
-      </section>
-
-      <!-- Installation -->
-      <section id="installation" class="doc-section">
-        <h2 data-i18n="install.title">Installation</h2>
-        <p data-i18n-html="install.intro">
-          Download the package for your platform from <a href="https://github.com/dech-nik/Captain/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>. Because the app is not code-signed, your operating system may ask you to confirm the first launch.
-        </p>
-
-        <div class="tab-bar" role="tablist" aria-label="Operating system">
-          <button
-            type="button"
-            id="tab-btn-macos"
-            class="tab-btn is-active"
-            role="tab"
-            aria-selected="true"
-            aria-controls="tab-panel-macos"
-            onclick="switchInstallTab('macos')"
-          >macOS</button>
-          <button
-            type="button"
-            id="tab-btn-windows"
-            class="tab-btn"
-            role="tab"
-            aria-selected="false"
-            aria-controls="tab-panel-windows"
-            onclick="switchInstallTab('windows')"
-          >Windows</button>
-          <button
-            type="button"
-            id="tab-btn-linux"
-            class="tab-btn"
-            role="tab"
-            aria-selected="false"
-            aria-controls="tab-panel-linux"
-            onclick="switchInstallTab('linux')"
-          >Linux</button>
-        </div>
-
-        <!-- macOS -->
-        <div id="tab-panel-macos" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-macos">
-          <div class="download-links">
-            <a
-              href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain-1.2.0-arm64.dmg"
-              class="download-chip is-primary"
-            >Captain-1.2.0-arm64.dmg</a>
-            <a
-              href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain-1.2.0-arm64-mac.zip"
-              class="download-chip"
-            >Captain-1.2.0-arm64-mac.zip</a>
+      <!-- Interactive Collapsible Sidebar with Grouped Accordions & Sliding Indicator -->
+      <aside class="sidebar" aria-label="Documentation navigation">
+        <div class="sidebar-sticky">
+          <div class="sidebar-progress-head">
+            <span class="sidebar-head-title" data-i18n="nav.contents">On this page</span>
+            <div class="sidebar-rail-track" aria-hidden="true">
+              <div id="sidebar-rail-fill" class="sidebar-rail-fill"></div>
+            </div>
           </div>
-          <p data-i18n-html="install.macos_steps">
-            Open the <code>.dmg</code> and drag Captain to Applications (or unzip the <code>.zip</code> and move <code>Captain.app</code> there). If macOS blocks the first launch, right-click the app, choose <strong>Open</strong>, and confirm — or clear the quarantine attribute:
-          </p>
-          <div class="code-wrap">
-            <button type="button" class="copy-btn" onclick="copyCode(this, 'code-macos')" data-i18n="action.copy">Copy</button>
-            <pre><code id="code-macos">xattr -dr com.apple.quarantine "/Applications/Captain.app"</code></pre>
-          </div>
+
+          <nav id="toc-nav" class="toc-nav">
+            <div id="toc-slider" class="toc-slider" aria-hidden="true"></div>
+
+            <!-- Group 1: Getting Started -->
+            <div class="toc-group" data-group="start">
+              <button type="button" class="toc-group-toggle" aria-expanded="true" onclick="toggleTocGroup(this)">
+                <span data-i18n="toc.group_start">Get Started</span>
+                <svg class="toc-group-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              <ul class="toc-group-list">
+                <li>
+                  <a href="#overview" class="toc-link is-active">
+                    <svg class="toc-icon is-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="10" /><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                    </svg>
+                    <span data-i18n="toc.overview">Overview</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#prerequisites" class="toc-link">
+                    <svg class="toc-icon is-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                    </svg>
+                    <span data-i18n="toc.prerequisites">Prerequisites</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#installation" class="toc-link">
+                    <svg class="toc-icon is-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span data-i18n="toc.installation">Installation</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Group 2: Core Features -->
+            <div class="toc-group" data-group="usage">
+              <button type="button" class="toc-group-toggle" aria-expanded="true" onclick="toggleTocGroup(this)">
+                <span data-i18n="toc.group_usage">Using Captain</span>
+                <svg class="toc-group-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              <ul class="toc-group-list">
+                <li>
+                  <a href="#teleport" class="toc-link">
+                    <svg class="toc-icon is-violet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4" />
+                    </svg>
+                    <span data-i18n="toc.teleport">Teleport sign-in</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#palettes" class="toc-link">
+                    <svg class="toc-icon is-sky" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
+                    </svg>
+                    <span data-i18n="toc.palettes">View palettes</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#shortcuts" class="toc-link">
+                    <svg class="toc-icon is-slate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2" y="4" width="20" height="16" rx="2" /><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10" />
+                    </svg>
+                    <span data-i18n="toc.shortcuts">Keyboard shortcuts</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Group 3: Reference -->
+            <div class="toc-group" data-group="reference">
+              <button type="button" class="toc-group-toggle" aria-expanded="true" onclick="toggleTocGroup(this)">
+                <span data-i18n="toc.group_reference">Reference</span>
+                <svg class="toc-group-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+              <ul class="toc-group-list">
+                <li>
+                  <a href="#architecture" class="toc-link">
+                    <svg class="toc-icon is-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="12 2 19.8 5.8 21.7 14.2 16.3 21 7.7 21 2.3 14.2 4.2 5.8" /><circle cx="12" cy="12" r="3" />
+                    </svg>
+                    <span data-i18n="toc.architecture">Architecture</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#source" class="toc-link">
+                    <svg class="toc-icon is-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
+                    </svg>
+                    <span data-i18n="toc.source">Building from source</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="#licensing" class="toc-link">
+                    <svg class="toc-icon is-emerald" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" />
+                    </svg>
+                    <span data-i18n="toc.licensing">Licensing</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </nav>
         </div>
+      </aside>
 
-        <!-- Windows -->
-        <div id="tab-panel-windows" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-windows" hidden>
-          <div class="download-links">
-            <a
-              href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain.Setup.1.2.0.exe"
-              class="download-chip is-primary"
-            >Captain.Setup.1.2.0.exe</a>
-          </div>
-          <p data-i18n-html="install.windows_steps">
-            Run the NSIS installer (<code>.exe</code>), choose an installation folder, and start Captain from the Start menu. Verify that <code>tsh</code> and <code>radar</code> are on your <code>PATH</code> (or configure custom paths in Captain settings):
-          </p>
-          <div class="code-wrap">
-            <button type="button" class="copy-btn" onclick="copyCode(this, 'code-windows')" data-i18n="action.copy">Copy</button>
-            <pre><code id="code-windows">where.exe tsh
-where.exe radar</code></pre>
-          </div>
-        </div>
+      <!-- Main Documentation Content -->
+      <main id="main-content" class="docs-content">
+      </main>
 
-        <!-- Linux -->
-        <div id="tab-panel-linux" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-linux" hidden>
-          <div class="download-links">
-            <a
-              href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/captain_1.2.0_amd64.deb"
-              class="download-chip is-primary"
-            >captain_1.2.0_amd64.deb</a>
-            <a
-              href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain-1.2.0.AppImage"
-              class="download-chip"
-            >Captain-1.2.0.AppImage</a>
-          </div>
-          <p data-i18n-html="install.linux_steps">
-            Install the Debian package with <code>apt</code> or make the AppImage executable and run it directly:
-          </p>
-          <div class="code-wrap">
-            <button type="button" class="copy-btn" onclick="copyCode(this, 'code-linux')" data-i18n="action.copy">Copy</button>
-            <pre><code id="code-linux"><span class="code-comment"># Debian / Ubuntu</span>
-sudo apt install ./captain_1.2.0_amd64.deb
-
-<span class="code-comment"># AppImage</span>
-chmod +x Captain-1.2.0.AppImage
-./Captain-1.2.0.AppImage</code></pre>
-          </div>
-        </div>
-      </section>
-
-      <!-- Teleport sign-in -->
-      <section id="teleport" class="doc-section">
-        <h2 data-i18n="teleport.title">Teleport sign-in</h2>
-        <p data-i18n="teleport.intro">
-          Captain runs your system tsh CLI in an integrated session whenever Teleport authentication is required. No external browser tab or Teleport Connect instance is needed.
-        </p>
-        <ul class="doc-list">
-          <li data-i18n-html="teleport.mfa">
-            <strong>Second factors</strong> — Supports hardware security keys (YubiKey / FIDO2 with PIN), platform passkeys / Touch ID, authenticator codes (TOTP), or automatic cluster selection.
-          </li>
-          <li data-i18n-html="teleport.identity">
-            <strong>Saved identity</strong> — Configure a default Teleport proxy address, username, and preferred MFA method under <strong>Settings → Teleport &amp; identity</strong> to avoid falling back to the local OS user.
-          </li>
-          <li data-i18n-html="teleport.sync">
-            <strong>Automatic cluster sync</strong> — Runs <code>tsh kube login --all</code> after sign-in so every permitted Kubernetes context becomes available immediately.
-          </li>
-          <li data-i18n-html="teleport.console">
-            <strong>Diagnostic console</strong> — Toggle the embedded interactive <code>tsh</code> terminal inside the sign-in dialog whenever you want to inspect raw CLI output.
-          </li>
-        </ul>
-      </section>
-
-      <!-- View palettes -->
-      <section id="palettes" class="doc-section">
-        <h2 data-i18n="palettes.title">View palettes</h2>
-        <p data-i18n-html="palettes.intro">
-          Press <kbd>Cmd/Ctrl</kbd> + <kbd>P</kbd> to open Captain's horizontal five-slot palette directly over a subtly blurred Radar workspace.
-        </p>
-        <ul class="doc-list">
-          <li data-i18n-html="palettes.slots">
-            <strong>Five views per palette</strong> — Each card stores a cluster, namespace scope, and Radar view (workloads, topology, Helm, GitOps, issues, and more).
-          </li>
-          <li data-i18n-html="palettes.drag">
-            <strong>Drag and drop</strong> — Drag a saved card onto the current live view (highlights green) to open it in place, or onto the bin (highlights red) to remove it.
-          </li>
-          <li data-i18n-html="palettes.multiple">
-            <strong>Named &amp; lockable palettes</strong> — Organize views into separate palettes (such as <em>Production</em>, <em>Incident</em>, or <em>Staging</em>), switch with <kbd>←</kbd> / <kbd>→</kbd>, and lock palettes against accidental edits.
-          </li>
-        </ul>
-      </section>
-
-      <!-- Keyboard shortcuts -->
-      <section id="shortcuts" class="doc-section">
-        <h2 data-i18n="shortcuts.title">Keyboard shortcuts</h2>
-        <p data-i18n-html="shortcuts.intro">
-          All shortcuts can be customized under <strong>Settings → Controls</strong>. Captain warns if a binding conflicts with Radar's reserved shortcuts (<code>Cmd/Ctrl+K</code>, <code>Ctrl+Shift+D</code>).
-        </p>
-
-        <div class="table-wrap">
-          <table class="doc-table">
-            <thead>
-              <tr>
-                <th data-i18n="shortcuts.col_action">Action</th>
-                <th data-i18n="shortcuts.col_default">Default</th>
-                <th data-i18n="shortcuts.col_desc">Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td data-i18n="shortcuts.palette_name">View palettes</td>
-                <td><span class="kbd-group"><kbd>Cmd/Ctrl</kbd><kbd>P</kbd></span></td>
-                <td data-i18n="shortcuts.palette_desc">Show or hide the horizontal five-slot palette</td>
-              </tr>
-              <tr>
-                <td data-i18n="shortcuts.slot_name">Palette slots</td>
-                <td><span class="kbd-group"><kbd>Alt</kbd><kbd>1–5</kbd></span></td>
-                <td data-i18n="shortcuts.slot_desc">Jump directly to slot 1–5 of the active palette</td>
-              </tr>
-              <tr>
-                <td data-i18n="shortcuts.settings_name">Captain settings</td>
-                <td><span class="kbd-group"><kbd>Cmd/Ctrl</kbd><kbd>,</kbd></span></td>
-                <td data-i18n="shortcuts.settings_desc">Open or close settings (language, tools, palettes, shortcuts)</td>
-              </tr>
-              <tr>
-                <td data-i18n="shortcuts.login_name">Teleport sign-in</td>
-                <td><span class="kbd-group"><kbd>Cmd/Ctrl</kbd><kbd>Shift</kbd><kbd>L</kbd></span></td>
-                <td data-i18n="shortcuts.login_desc">Start a new Teleport authentication session</td>
-              </tr>
-              <tr>
-                <td data-i18n="shortcuts.reconnect_name">Refresh cluster</td>
-                <td><span class="kbd-group"><kbd>Cmd/Ctrl</kbd><kbd>Shift</kbd><kbd>R</kbd></span></td>
-                <td data-i18n="shortcuts.reconnect_desc">Reload kubeconfig and reconnect the active context</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- Architecture -->
-      <section id="architecture" class="doc-section">
-        <h2 data-i18n="arch.title">Architecture</h2>
-        <p data-i18n="arch.intro">
-          Radar talks only to a local Go proxy (k8s-proxy) over loopback TLS. That proxy uses your real kubeconfig and Teleport credentials, and reports whichever cluster Radar is querying so Captain tracks the active context live without polling.
-        </p>
-
-        <div class="flow-strip" aria-label="Request flow">
-          <span class="flow-node">Radar <small>UI</small></span>
-          <span class="flow-arrow" aria-hidden="true">↔</span>
-          <span class="flow-node is-proxy">k8s-proxy <small>127.0.0.1</small></span>
-          <span class="flow-arrow" aria-hidden="true">↔</span>
-          <span class="flow-node">Kubeconfig &amp; tsh <small>Teleport</small></span>
-        </div>
-
-        <ul class="doc-list">
-          <li data-i18n-html="arch.auth">
-            <strong>Expired or revoked Teleport credentials</strong> — Captain opens the in-app sign-in screen and reconnects Radar automatically once authenticated.
-          </li>
-          <li data-i18n-html="arch.rbac">
-            <strong>Kubernetes permission errors</strong> — Passed through unchanged as normal RBAC errors inside Radar.
-          </li>
-          <li data-i18n-html="arch.offline">
-            <strong>Unreachable clusters</strong> — Stay offline instead of triggering repeated login prompts.
-          </li>
-        </ul>
-      </section>
-
-      <!-- Building from source -->
-      <section id="source" class="doc-section">
-        <h2 data-i18n="source.title">Building from source</h2>
-        <p data-i18n-html="source.intro">
-          Requires <code>Node.js 22+</code>, <code>npm 10+</code>, and <code>Go 1.26+</code> (for compiling <code>k8s-proxy</code>).
-        </p>
-
-        <div class="code-wrap">
-          <button type="button" class="copy-btn" onclick="copyCode(this, 'code-source')" data-i18n="action.copy">Copy</button>
-          <pre><code id="code-source">git clone https://github.com/dech-nik/Captain.git
-cd Captain
-npm install
-
-<span class="code-comment"># Build the local Go proxy and start Captain in development mode</span>
-npm run dev
-
-<span class="code-comment"># Run both Go and TypeScript test suites</span>
-npm run test:all</code></pre>
-        </div>
-      </section>
-
-      <!-- Licensing -->
-      <section id="licensing" class="doc-section">
-        <h2 data-i18n="license.title">Licensing</h2>
-        <p data-i18n-html="license.own">
-          Captain's own source code is released under <a href="https://github.com/dech-nik/Captain/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">0BSD</a> — no obligations on that code.
-        </p>
-        <p data-i18n-html="license.deps">
-          Bundled libraries are strictly MIT, BSD, ISC, or Apache-2.0 with zero copyleft. Full license texts are kept in <a href="https://github.com/dech-nik/Captain/tree/main/licenses" target="_blank" rel="noopener noreferrer"><code>licenses/</code></a> and mapped in <a href="https://github.com/dech-nik/Captain/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener noreferrer"><code>THIRD-PARTY-NOTICES.md</code></a>.
-        </p>
-        <div class="doc-note" data-i18n-html="license.external">
-          <code>tsh</code> and Radar are not included in Captain downloads. They run from your local installation, so Captain does not redistribute them.
-        </div>
-      </section>
-
-      <footer class="doc-footer">
-        <span data-i18n="footer.copy">Captain · 0BSD License</span>
-        <div class="doc-footer-links">
-          <a href="https://github.com/dech-nik/Captain" target="_blank" rel="noopener noreferrer">GitHub</a>
-          <a href="https://github.com/dech-nik/Captain/releases" target="_blank" rel="noopener noreferrer" data-i18n="nav.releases">Releases</a>
-          <a href="https://github.com/dech-nik/Captain/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="overview.changelog">Changelog</a>
-          <a href="https://github.com/dech-nik/Captain/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.contributing">Contributing</a>
-        </div>
-      </footer>
-
-    </main>
+    </div>
   </div>
 
   <script src="i18n.js"></script>
