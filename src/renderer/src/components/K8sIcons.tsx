@@ -242,6 +242,14 @@ export const ResourceCategoryIcon: React.FC<{
           <path d="M4 15c0 1.7 3.6 3 8 3s8-1.3 8-3" />
         </svg>
       )
+    case 'compare':
+      return (
+        <svg {...common}>
+          <path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3" />
+          <path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3" />
+          <line x1="12" y1="3" x2="12" y2="21" strokeDasharray="2.5 2.5" />
+        </svg>
+      )
     default:
       return (
         <svg {...common}>
