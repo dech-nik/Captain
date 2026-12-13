@@ -666,10 +666,164 @@ chmod +x Captain-1.2.0.AppImage
           </div>
         </section>
 
+        <!-- Architecture (Interactive SVG Diagram) -->
+        <section id="architecture" class="doc-section">
+          <div class="section-head">
+            <span class="section-icon is-emerald" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 19.8 5.8 21.7 14.2 16.3 21 7.7 21 2.3 14.2 4.2 5.8" /><circle cx="12" cy="12" r="3" />
+              </svg>
+            </span>
+            <h2 data-i18n="arch.title">Architecture</h2>
+            <a href="#architecture" class="anchor-link" onclick="copyAnchor(event, 'architecture')" aria-label="Copy link to Architecture">#</a>
+          </div>
+
+          <p data-i18n="arch.intro">
+            Radar talks only to a local Go proxy (k8s-proxy) over loopback TLS. The proxy uses your real kubeconfig and reports the active cluster live without polling. Select a scenario to inspect how Captain handles each state:
+          </p>
+
+          <div class="arch-panel">
+            <div class="arch-tabs" role="tablist" aria-label="Architecture scenarios">
+              <button type="button" class="arch-pill is-active" data-scenario="healthy" onclick="selectArchScenario('healthy')">
+                <span class="arch-dot is-emerald" aria-hidden="true"></span>
+                <span data-i18n="arch.tab_healthy">Active session</span>
+              </button>
+              <button type="button" class="arch-pill" data-scenario="expired" onclick="selectArchScenario('expired')">
+                <span class="arch-dot is-violet" aria-hidden="true"></span>
+                <span data-i18n="arch.tab_expired">Expired Teleport</span>
+              </button>
+              <button type="button" class="arch-pill" data-scenario="rbac" onclick="selectArchScenario('rbac')">
+                <span class="arch-dot is-amber" aria-hidden="true"></span>
+                <span data-i18n="arch.tab_rbac">RBAC 403</span>
+              </button>
+              <button type="button" class="arch-pill" data-scenario="offline" onclick="selectArchScenario('offline')">
+                <span class="arch-dot is-slate" aria-hidden="true"></span>
+                <span data-i18n="arch.tab_offline">Unreachable</span>
+              </button>
+            </div>
+
+            <div class="arch-diagram-wrap">
+              <svg class="arch-svg" viewBox="0 0 680 144" fill="none" role="img" aria-label="Captain local proxy architecture diagram">
+                <!-- Left Node: Embedded Radar UI -->
+                <rect x="10" y="20" width="164" height="68" rx="10" fill="#ffffff" stroke="#bae6fd" stroke-width="1.5" />
+                <circle cx="30" cy="43" r="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.5" />
+                <text x="44" y="47" fill="#0f172a" font-size="13" font-weight="700" font-family="system-ui, sans-serif">Radar UI</text>
+                <text x="24" y="70" fill="#64748b" font-size="11" font-family="ui-monospace, monospace">radar / kubectl-radar</text>
+
+                <!-- Link 1: Radar <-> Proxy -->
+                <line id="arch-link-1" x1="174" y1="54" x2="252" y2="54" stroke="#059669" stroke-width="2.5" stroke-linecap="round" />
+                <polygon id="arch-arrow-1" points="246,49 254,54 246,59" fill="#059669" />
+                <text x="213" y="44" text-anchor="middle" fill="#64748b" font-size="10" font-family="ui-monospace, monospace">127.0.0.1</text>
+
+                <!-- Center Node: Local Go Proxy -->
+                <rect id="arch-node-proxy" x="256" y="16" width="168" height="76" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.75" />
+                <text x="340" y="43" text-anchor="middle" fill="#047857" font-size="13" font-weight="700" font-family="system-ui, sans-serif">k8s-proxy (Go)</text>
+                <text x="340" y="61" text-anchor="middle" fill="#059669" font-size="10.5" font-family="ui-monospace, monospace">loopback TLS + IPC</text>
+                <rect id="arch-status-pill" x="282" y="70" width="116" height="16" rx="8" fill="#ffffff" stroke="#a7f3d0" />
+                <text id="arch-status-text" x="340" y="81.5" text-anchor="middle" fill="#047857" font-size="9.5" font-weight="600" font-family="ui-monospace, monospace">LIVE CLUSTER</text>
+
+                <!-- Link 2: Proxy <-> Cluster / Teleport -->
+                <line id="arch-link-2" x1="424" y1="54" x2="502" y2="54" stroke="#059669" stroke-width="2.5" stroke-linecap="round" />
+                <polygon id="arch-arrow-2" points="496,49 504,54 496,59" fill="#059669" />
+                <text x="463" y="44" text-anchor="middle" fill="#64748b" font-size="10" font-family="ui-monospace, monospace">kubeconfig</text>
+
+                <!-- Right Node: Kubeconfig & Teleport Cluster -->
+                <rect id="arch-node-cluster" x="506" y="20" width="164" height="68" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+                <circle cx="526" cy="43" r="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5" />
+                <text x="540" y="47" fill="#0f172a" font-size="13" font-weight="700" font-family="system-ui, sans-serif">Teleport Cluster</text>
+                <text x="520" y="70" fill="#64748b" font-size="11" font-family="ui-monospace, monospace">~/.kube/config · tsh</text>
+
+                <!-- Bottom Auth Overlay Branch (lights up on Expired Teleport) -->
+                <path id="arch-auth-path" d="M 340 92 V 118 H 430" stroke="#cbd5e1" stroke-width="1.75" stroke-dasharray="4 4" fill="none" />
+                <rect id="arch-auth-box" x="434" y="102" width="236" height="32" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5" />
+                <text id="arch-auth-label" x="552" y="122" text-anchor="middle" fill="#64748b" font-size="11" font-weight="600" font-family="system-ui, sans-serif">In-App tsh Login · FIDO2 / Passkey / TOTP</text>
+              </svg>
+            </div>
+
+            <div id="arch-caption" class="arch-caption" data-i18n-html="arch.desc_healthy">
+              <strong>Active session</strong> — Requests flow transparently over loopback TLS while <code>k8s-proxy</code> reports Radar's active cluster live to Captain without polling.
+            </div>
+          </div>
+        </section>
+
+        <!-- Building from source -->
+        <section id="source" class="doc-section">
+          <div class="section-head">
+            <span class="section-icon is-amber" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" />
+              </svg>
+            </span>
+            <h2 data-i18n="source.title">Building from source</h2>
+            <a href="#source" class="anchor-link" onclick="copyAnchor(event, 'source')" aria-label="Copy link to Building from source">#</a>
+          </div>
+
+          <p data-i18n-html="source.intro">
+            Requires <code>Node.js 22+</code>, <code>npm 10+</code>, and <code>Go 1.26+</code> (for compiling <code>k8s-proxy</code>).
+          </p>
+
+          <div class="code-wrap">
+            <button type="button" class="copy-btn" onclick="copyCode(this, 'code-source')" data-i18n="action.copy">Copy</button>
+            <pre><code id="code-source">git clone https://github.com/dech-nik/Captain.git
+cd Captain
+npm install
+
+<span class="code-comment"># Build the local Go proxy and start Captain in development mode</span>
+npm run dev
+
+<span class="code-comment"># Run both Go and TypeScript test suites</span>
+npm run test:all</code></pre>
+          </div>
+        </section>
+
+        <!-- Licensing -->
+        <section id="licensing" class="doc-section">
+          <div class="section-head">
+            <span class="section-icon is-emerald" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /><polyline points="9 12 11 14 15 10" />
+              </svg>
+            </span>
+            <h2 data-i18n="license.title">Licensing</h2>
+            <a href="#licensing" class="anchor-link" onclick="copyAnchor(event, 'licensing')" aria-label="Copy link to Licensing">#</a>
+          </div>
+
+          <p data-i18n-html="license.own">
+            Captain's own source code is released under <a href="https://github.com/dech-nik/Captain/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">0BSD</a> — no obligations on that code.
+          </p>
+          <p data-i18n-html="license.deps">
+            Bundled libraries are strictly MIT, BSD, ISC, or Apache-2.0 with zero copyleft. Full license texts are kept in <a href="https://github.com/dech-nik/Captain/tree/main/licenses" target="_blank" rel="noopener noreferrer"><code>licenses/</code></a> and mapped in <a href="https://github.com/dech-nik/Captain/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener noreferrer"><code>THIRD-PARTY-NOTICES.md</code></a>.
+          </p>
+          <div class="callout is-emerald">
+            <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <span data-i18n-html="license.external">
+              <code>tsh</code> and Radar are not included in Captain downloads. They run from your local installation, so Captain does not redistribute them.
+            </span>
+          </div>
+        </section>
+
       </main>
 
     </div>
   </div>
+
+  <!-- Branded Nautical Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="assets/emblem.svg" alt="" class="footer-emblem" aria-hidden="true" />
+        <span data-i18n="footer.copy">Captain · 0BSD License</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/dech-nik/Captain" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/dech-nik/Captain/releases" target="_blank" rel="noopener noreferrer" data-i18n="nav.releases">Releases</a>
+        <a href="https://github.com/dech-nik/Captain/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="overview.changelog">Changelog</a>
+        <a href="https://github.com/dech-nik/Captain/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.contributing">Contributing</a>
+      </div>
+    </div>
+  </footer>
 
   <script src="i18n.js"></script>
   <script src="app.js"></script>
