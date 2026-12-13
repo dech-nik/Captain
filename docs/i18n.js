@@ -126,7 +126,7 @@ window.CAPTAIN_TRANSLATIONS = {
     "license.deps":
       'Bundled libraries are strictly MIT, BSD, ISC, or Apache-2.0 with zero copyleft. Full license texts are kept in <a href="https://github.com/dech-nik/Captain/tree/main/licenses" target="_blank" rel="noopener noreferrer"><code>licenses/</code></a> and mapped in <a href="https://github.com/dech-nik/Captain/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener noreferrer"><code>THIRD-PARTY-NOTICES.md</code></a>.',
     "license.external":
-      "<code>tsh</code> and Radar are not included in Captain downloads. They run from your local installation, so Captain does not redistribute them.",
+      "<code>tsh</code> and Radar are not included in Captain downloads. They run from your local installation, so Captain does not redistribute them. Documentation icons are from Lucide (ISC).",
 
     "footer.contributing": "Contributing"
   },
@@ -257,7 +257,7 @@ window.CAPTAIN_TRANSLATIONS = {
     "license.deps":
       'Mitgelieferte Bibliotheken nutzen ausschließlich MIT, BSD, ISC oder Apache-2.0 — kein Copyleft. Alle Lizenztexte liegen unter <a href="https://github.com/dech-nik/Captain/tree/main/licenses" target="_blank" rel="noopener noreferrer"><code>licenses/</code></a> und sind in <a href="https://github.com/dech-nik/Captain/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener noreferrer"><code>THIRD-PARTY-NOTICES.md</code></a> zugeordnet.',
     "license.external":
-      "<code>tsh</code> und Radar sind nicht im Download enthalten. Sie laufen aus deiner lokalen Installation, Captain gibt sie nicht weiter.",
+      "<code>tsh</code> und Radar sind nicht im Download enthalten. Sie laufen aus deiner lokalen Installation, Captain gibt sie nicht weiter. Die Icons der Dokumentation stammen von Lucide (ISC).",
 
     "footer.contributing": "Mitwirken"
   }

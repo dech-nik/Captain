@@ -53,3 +53,9 @@ Electron also ships Chromium's own notices inside the application as `LICENSES.c
 ## Used on the host, not shipped
 
 `radar` (or `kubectl-radar`) and `tsh` are started from the machine they are already installed on. This repository does not contain their binaries or their license texts.
+
+## Documentation site, not shipped in the app
+
+The documentation pages copy stroke icons from [Lucide](https://lucide.dev) (ISC, portions originally from Feather, MIT). The text is [licenses/lucide.ISC.txt](licenses/lucide.ISC.txt). Those icons are not part of the desktop download.
+
+The GitHub mark in the page header is used only as a link to this repository, under GitHub's logo guidelines. It is not a redistributed library.

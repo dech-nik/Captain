@@ -43,7 +43,7 @@
           class="util-item util-version"
           title="Latest release"
         >
-          <span data-live-version>v1.2.0</span>
+          <span data-live-version>v1.3.0</span>
         </a>
 
         <a
@@ -438,8 +438,9 @@
               aria-controls="tab-panel-macos"
               onclick="switchInstallTab('macos')"
             >
-              <svg class="os-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+              <svg class="os-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="12" rx="2" />
+                <line x1="2" y1="20" x2="22" y2="20" />
               </svg>
               <span>macOS</span>
             </button>
@@ -453,8 +454,11 @@
               aria-controls="tab-panel-windows"
               onclick="switchInstallTab('windows')"
             >
-              <svg class="os-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M3 5.55 10.6 4.5v7.1H3V5.55zm8.6-1.18L21 3v8.6h-9.4V4.37zM3 12.4h7.6v7.1L3 18.45V12.4zm8.6 0H21V21l-9.4-1.37V12.4z" />
+              <svg class="os-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="M10 4v4" />
+                <path d="M2 8h20" />
+                <path d="M6 4v4" />
               </svg>
               <span>Windows</span>
             </button>
@@ -479,18 +483,18 @@
           <div id="tab-panel-macos" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-macos">
             <div class="download-links">
               <a
-                href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain-1.2.0-arm64.dmg"
+                href="https://github.com/dech-nik/Captain/releases/download/v1.3.0/Captain-1.3.0-arm64.dmg"
                 class="download-chip"
               >
                 <span class="pkg-ext">DMG</span>
-                <span>Captain-1.2.0-arm64.dmg</span>
+                <span>Captain-1.3.0-arm64.dmg</span>
               </a>
               <a
-                href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain-1.2.0-arm64-mac.zip"
+                href="https://github.com/dech-nik/Captain/releases/download/v1.3.0/Captain-1.3.0-arm64-mac.zip"
                 class="download-chip"
               >
                 <span class="pkg-ext">ZIP</span>
-                <span>Captain-1.2.0-arm64-mac.zip</span>
+                <span>Captain-1.3.0-arm64-mac.zip</span>
               </a>
             </div>
             <p data-i18n-html="install.macos_steps">
@@ -506,11 +510,11 @@
           <div id="tab-panel-windows" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-windows" hidden>
             <div class="download-links">
               <a
-                href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain.Setup.1.2.0.exe"
+                href="https://github.com/dech-nik/Captain/releases/download/v1.3.0/Captain.Setup.1.3.0.exe"
                 class="download-chip"
               >
                 <span class="pkg-ext">EXE</span>
-                <span>Captain.Setup.1.2.0.exe</span>
+                <span>Captain.Setup.1.3.0.exe</span>
               </a>
             </div>
             <p data-i18n-html="install.windows_steps">
@@ -527,18 +531,18 @@ where.exe radar</code></pre>
           <div id="tab-panel-linux" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-linux" hidden>
             <div class="download-links">
               <a
-                href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/captain_1.2.0_amd64.deb"
+                href="https://github.com/dech-nik/Captain/releases/download/v1.3.0/captain_1.3.0_amd64.deb"
                 class="download-chip"
               >
                 <span class="pkg-ext">DEB</span>
-                <span>captain_1.2.0_amd64.deb</span>
+                <span>captain_1.3.0_amd64.deb</span>
               </a>
               <a
-                href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain-1.2.0.AppImage"
+                href="https://github.com/dech-nik/Captain/releases/download/v1.3.0/Captain-1.3.0.AppImage"
                 class="download-chip"
               >
                 <span class="pkg-ext">AppImage</span>
-                <span>Captain-1.2.0.AppImage</span>
+                <span>Captain-1.3.0.AppImage</span>
               </a>
             </div>
             <p data-i18n-html="install.linux_steps">
@@ -547,11 +551,11 @@ where.exe radar</code></pre>
             <div class="code-wrap">
               <button type="button" class="copy-btn" onclick="copyCode(this, 'code-linux')" data-i18n="action.copy">Copy</button>
               <pre><code id="code-linux"><span class="code-comment"># Debian / Ubuntu</span>
-sudo apt install ./captain_1.2.0_amd64.deb
+sudo apt install ./captain_1.3.0_amd64.deb
 
 <span class="code-comment"># AppImage</span>
-chmod +x Captain-1.2.0.AppImage
-./Captain-1.2.0.AppImage</code></pre>
+chmod +x Captain-1.3.0.AppImage
+./Captain-1.3.0.AppImage</code></pre>
             </div>
           </div>
 
@@ -880,7 +884,7 @@ npm run test:all</code></pre>
               <circle cx="12" cy="12" r="10" /><line x1="12" y1="16" x2="12" y2="12" /><line x1="12" y1="8" x2="12.01" y2="8" />
             </svg>
             <span data-i18n-html="license.external">
-              <code>tsh</code> and Radar are not included in Captain downloads. They run from your local installation, so Captain does not redistribute them.
+              <code>tsh</code> and Radar are not included in Captain downloads. They run from your local installation, so Captain does not redistribute them. Documentation icons are from Lucide (ISC).
             </span>
           </div>
         </section>
