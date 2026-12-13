@@ -258,6 +258,46 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
     singular: 'HTTPRoute',
     pluralLabel: 'HTTPRoutes'
   },
+  grpcroutes: {
+    category: 'network',
+    singular: 'GRPCRoute',
+    pluralLabel: 'GRPCRoutes'
+  },
+  tcproutes: {
+    category: 'network',
+    singular: 'TCPRoute',
+    pluralLabel: 'TCPRoutes'
+  },
+  tlsroutes: {
+    category: 'network',
+    singular: 'TLSRoute',
+    pluralLabel: 'TLSRoutes'
+  },
+  udproutes: {
+    category: 'network',
+    singular: 'UDPRoute',
+    pluralLabel: 'UDPRoutes'
+  },
+  referencegrants: {
+    category: 'network',
+    singular: 'ReferenceGrant',
+    pluralLabel: 'ReferenceGrants'
+  },
+  backendtlspolicies: {
+    category: 'network',
+    singular: 'BackendTLSPolicy',
+    pluralLabel: 'BackendTLSPolicies'
+  },
+  backendtrafficpolicies: {
+    category: 'network',
+    singular: 'BackendTrafficPolicy',
+    pluralLabel: 'BackendTrafficPolicies'
+  },
+  clienttrafficpolicies: {
+    category: 'network',
+    singular: 'ClientTrafficPolicy',
+    pluralLabel: 'ClientTrafficPolicies'
+  },
   configmaps: {
     category: 'config',
     singular: 'ConfigMap',
