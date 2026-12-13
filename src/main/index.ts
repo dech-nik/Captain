@@ -281,10 +281,14 @@ async function navigateToWorkspaceView(
     if (!switched) {
       return false
     }
-    await new Promise((r) => setTimeout(r, 65))
   }
 
-  await winComposer?.navigateRadarToPath(view.routePath || '/')
+  // On cross-cluster jumps, force a clean loadURL at the exact target route so Radar's
+  // async context-switch SSE handler cannot strip query params (namespaces, resource, apiGroup, filters)
+  // and Radar's initial bookmark reconciler applies the target namespace scope immediately.
+  await winComposer?.navigateRadarToPath(view.routePath || '/', {
+    forceReload: needsContextSwitch
+  })
   publishState({
     currentContext: targetContext || appState.currentContext
   })
