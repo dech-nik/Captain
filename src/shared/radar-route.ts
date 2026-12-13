@@ -979,6 +979,43 @@ const K8S_GROUP_RESOURCE_SPECS: Record<string, K8sKindSpec> = {
     pluralLabel: 'Clusters'
   }
 }
+const K8S_SHORT_ALIASES: Record<string, string> = {
+  po: 'pods',
+  deploy: 'deployments',
+  sts: 'statefulsets',
+  ds: 'daemonsets',
+  rs: 'replicasets',
+  rc: 'replicationcontrollers',
+  cj: 'cronjobs',
+  hpa: 'horizontalpodautoscalers',
+  horizontalpodautoscaler: 'horizontalpodautoscalers',
+  vpa: 'verticalpodautoscalers',
+  svc: 'services',
+  ing: 'ingresses',
+  ingclass: 'ingressclasses',
+  ep: 'endpoints',
+  netpol: 'networkpolicies',
+  cm: 'configmaps',
+  ns: 'namespaces',
+  pdb: 'poddisruptionbudgets',
+  poddisruptionbudget: 'poddisruptionbudgets',
+  pc: 'priorityclasses',
+  pvc: 'persistentvolumeclaims',
+  persistentvolumeclaim: 'persistentvolumeclaims',
+  pv: 'persistentvolumes',
+  sc: 'storageclasses',
+  no: 'nodes',
+  sa: 'serviceaccounts',
+  ev: 'events',
+  crd: 'customresourcedefinitions',
+  crds: 'customresourcedefinitions',
+  customresourcedefinition: 'customresourcedefinitions',
+  csr: 'certificatesigningrequests',
+  mutatingwebhookconfiguration: 'mutatingwebhookconfigurations',
+  validatingwebhookconfiguration: 'validatingwebhookconfigurations',
+  validatingadmissionpolicy: 'validatingadmissionpolicies',
+  validatingadmissionpolicybinding: 'validatingadmissionpolicybindings'
+}
 function safeDecode(part: string): string {
   try {
     return decodeURIComponent(part)
