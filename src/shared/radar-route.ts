@@ -942,6 +942,43 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
   }
 }
 
+const K8S_GROUP_RESOURCE_SPECS: Record<string, K8sKindSpec> = {
+  'argoproj.io/applications': {
+    category: 'gitops',
+    singular: 'Application',
+    pluralLabel: 'Applications'
+  },
+  'postgresql.cnpg.io/clusters': {
+    category: 'database',
+    singular: 'PG Cluster',
+    pluralLabel: 'PG Clusters'
+  },
+  'postgresql.cnpg.io/backups': {
+    category: 'database',
+    singular: 'PG Backup',
+    pluralLabel: 'PG Backups'
+  },
+  'postgresql.cnpg.io/scheduledbackups': {
+    category: 'database',
+    singular: 'ScheduledBackup',
+    pluralLabel: 'ScheduledBackups'
+  },
+  'postgresql.cnpg.io/poolers': {
+    category: 'database',
+    singular: 'Pooler',
+    pluralLabel: 'Poolers'
+  },
+  'barmancloud.cnpg.io/objectstores': {
+    category: 'database',
+    singular: 'ObjectStore',
+    pluralLabel: 'ObjectStores'
+  },
+  'cluster.x-k8s.io/clusters': {
+    category: 'capacity',
+    singular: 'Cluster',
+    pluralLabel: 'Clusters'
+  }
+}
 function safeDecode(part: string): string {
   try {
     return decodeURIComponent(part)
