@@ -1,802 +1,309 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Captain – Desktop Launcher for Radar with In-App Teleport Sign-In</title>
+  <title>Captain — Documentation</title>
   <meta
     name="description"
-    content="Captain is a cross-platform desktop launcher for Radar with native in-app Teleport sign-in via tsh, a local Go Kubernetes proxy, and five-slot view palettes."
+    content="Documentation for Captain, a desktop launcher for Radar with native in-app Teleport sign-in via tsh, a local Kubernetes proxy, and five-slot view palettes."
   />
 
-  <!-- Favicon -->
   <link rel="icon" type="image/svg+xml" href="assets/emblem.svg" />
 
-  <!-- Open Graph -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Captain – Desktop Launcher for Radar with In-App Teleport Sign-In" />
+  <meta property="og:title" content="Captain — Documentation" />
   <meta
     property="og:description"
-    content="Launch Radar locally with native in-app Teleport authentication (password, FIDO2 hardware key, TOTP), automatic cluster sync, and five-slot view palettes."
+    content="Desktop launcher for Radar with native in-app Teleport sign-in via tsh."
   />
   <meta property="og:url" content="https://dech-nik.github.io/Captain/" />
-
-  <!-- Twitter -->
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Captain – Desktop Launcher for Radar with In-App Teleport Sign-In" />
-  <meta
-    name="twitter:description"
-    content="Cross-platform desktop workspace for Radar with native in-app Teleport sign-in and five-slot view palettes."
-  />
-
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: [
-              "Inter",
-              "system-ui",
-              "-apple-system",
-              "BlinkMacSystemFont",
-              "sans-serif"
-            ],
-            mono: ["JetBrains Mono", "Fira Code", "ui-monospace", "monospace"]
-          },
-          colors: {
-            brand: {
-              400: "#34d399",
-              500: "#10b981",
-              600: "#059669"
-            }
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Lucide Icons via CDN -->
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
-    rel="stylesheet"
-  />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
 
-<body class="bg-[#0a0a0a] text-[#ededed] font-sans antialiased min-h-screen flex flex-col">
+<body>
+  <a href="#main-content" class="skip-link" data-i18n="a11y.skip">Skip to main content</a>
 
-  <!-- Skip link for keyboard accessibility -->
-  <a
-    href="#main-content"
-    class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-emerald-500 focus:text-black focus:font-semibold focus:rounded-md focus:shadow-lg"
-    data-i18n="a11y.skip"
-  >
-    Skip to main content
-  </a>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#overview" class="brand-link" aria-label="Captain documentation home">
+        <img src="assets/logo-horizontal.svg" alt="Captain" class="brand-logo" />
+        <span class="version-tag">v1.2.0</span>
+      </a>
 
-  <!-- ── NAVIGATION ────────────────────────────────────────────────── -->
-  <header>
-    <nav class="fixed top-0 left-0 right-0 z-50 bg-[#0a0a0a]/85 backdrop-blur-md border-b border-white/[0.06]">
-      <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
-        <a href="#" class="font-semibold text-sm tracking-tight flex items-center gap-2 hover:opacity-90 transition-opacity shrink-0">
-          <img src="assets/emblem.svg" alt="" class="w-6 h-5" aria-hidden="true" />
-          <span>Captain</span>
-          <span class="hidden sm:inline-block text-[10px] font-mono text-zinc-400 bg-white/[0.04] border border-white/[0.08] px-1.5 py-0.5 rounded">v1.2.0</span>
-        </a>
-
-        <div class="flex items-center gap-2.5 sm:gap-6">
-          <div class="hidden sm:flex items-center gap-6">
-            <a href="#features" class="text-xs text-zinc-400 hover:text-white transition-colors" data-i18n="nav.features">Features</a>
-            <a href="#how-it-works" class="text-xs text-zinc-400 hover:text-white transition-colors" data-i18n="nav.how">How it works</a>
-            <a href="#install" class="text-xs text-zinc-400 hover:text-white transition-colors" data-i18n="nav.install">Install</a>
-          </div>
-
-          <!-- Language Switcher -->
-          <div class="flex items-center border border-white/[0.08] rounded-md overflow-hidden bg-white/[0.02]">
-            <button
-              type="button"
-              onclick="setLang('en')"
-              id="lang-en"
-              class="lang-btn text-[11px] font-medium px-2.5 py-1.5 text-zinc-400 hover:text-white border-r border-white/[0.08] active"
-              aria-label="Switch to English"
-            >
-              EN
-            </button>
-            <button
-              type="button"
-              onclick="setLang('de')"
-              id="lang-de"
-              class="lang-btn text-[11px] font-medium px-2.5 py-1.5 text-zinc-400 hover:text-white"
-              aria-label="Zu Deutsch wechseln"
-            >
-              DE
-            </button>
-          </div>
-
-          <a
-            href="https://github.com/dech-nik/Captain"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex items-center gap-1.5 text-xs bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.08] px-3 py-1.5 rounded-md transition-colors"
-            aria-label="View Captain on GitHub"
-          >
-            <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill-rule="evenodd"
-                clip-rule="evenodd"
-                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-              />
-            </svg>
-            <span>GitHub</span>
-          </a>
-
-          <!-- Mobile Menu Hamburger -->
-          <button
-            id="mobile-menu-btn"
-            type="button"
-            onclick="toggleMobileMenu()"
-            class="sm:hidden p-1.5 text-zinc-400 hover:text-white rounded-md border border-white/[0.08]"
-            aria-label="Toggle navigation menu"
-          >
-            <i id="mobile-menu-icon" data-lucide="menu" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Mobile Dropdown Menu -->
-      <div
-        id="mobile-menu"
-        class="hidden sm:hidden border-b border-white/[0.08] bg-[#0d1117]/95 backdrop-blur-md px-6 py-4 space-y-3"
-      >
-        <a href="#features" onclick="toggleMobileMenu(false)" class="block text-sm text-zinc-300 hover:text-emerald-400 transition-colors py-1" data-i18n="nav.features">Features</a>
-        <a href="#how-it-works" onclick="toggleMobileMenu(false)" class="block text-sm text-zinc-300 hover:text-emerald-400 transition-colors py-1" data-i18n="nav.how">How it works</a>
-        <a href="#install" onclick="toggleMobileMenu(false)" class="block text-sm text-zinc-300 hover:text-emerald-400 transition-colors py-1" data-i18n="nav.install">Install</a>
-      </div>
-    </nav>
-  </header>
-
-  <!-- ── MAIN CONTENT ──────────────────────────────────────────────── -->
-  <main id="main-content" class="flex-grow">
-
-    <!-- ── HERO ─────────────────────────────────────────────────────── -->
-    <section class="relative min-h-[82vh] flex flex-col items-center justify-center text-center px-6 pt-24 pb-16 overflow-hidden">
-      <div class="hero-glow"></div>
-
-      <div class="relative z-10 max-w-3xl mx-auto">
-        <div class="inline-flex items-center gap-2 text-xs text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 px-3.5 py-1 rounded-full mb-7">
-          <i data-lucide="compass" class="w-3.5 h-3.5"></i>
-          <span data-i18n="hero.badge">Desktop Launcher for Radar + Teleport</span>
-        </div>
-
-        <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.06] mb-6" data-i18n-html="hero.title">
-          Kubernetes clusters<br />
-          <span class="gradient-text">without the Teleport friction.</span>
-        </h1>
-
-        <p class="text-base sm:text-lg text-zinc-400 max-w-xl mx-auto leading-relaxed mb-9" data-i18n="hero.subtitle">
-          Captain launches Radar on your machine and signs you in to Teleport through tsh right inside the app — password, hardware key, and one-time code stay in one place.
-        </p>
-
-        <div class="flex flex-col sm:flex-row gap-3 justify-center">
-          <a
-            href="https://github.com/dech-nik/Captain/releases/latest"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold text-sm px-6 py-3 rounded-lg transition-colors shadow-lg shadow-emerald-500/15"
-          >
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span data-i18n="hero.download">Download v1.2.0</span>
-          </a>
-          <a
-            href="#install"
-            class="inline-flex items-center justify-center gap-2 bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.08] text-sm px-6 py-3 rounded-lg transition-colors"
-          >
-            <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
-            <span data-i18n="hero.install">Install &amp; Setup</span>
-          </a>
-        </div>
-
-        <!-- Key Pillars -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto mt-12">
-          <div class="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06]">
-            <div class="text-emerald-400 font-bold text-base">3 OS</div>
-            <div class="text-xs text-zinc-400" data-i18n="hero.stat_os">macOS · Win · Linux</div>
-          </div>
-          <div class="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06]">
-            <div class="text-emerald-400 font-bold text-base">5 Slots</div>
-            <div class="text-xs text-zinc-400" data-i18n="hero.stat_palettes">View Palettes</div>
-          </div>
-          <div class="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06]">
-            <div class="text-emerald-400 font-bold text-base">0BSD</div>
-            <div class="text-xs text-zinc-400" data-i18n="hero.stat_license">Zero Copyleft</div>
-          </div>
-          <div class="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06]">
-            <div class="text-emerald-400 font-bold text-base">EN &amp; DE</div>
-            <div class="text-xs text-zinc-400" data-i18n="hero.stat_bilingual">Bilingual UI</div>
-          </div>
-        </div>
-
-        <!-- Tech Stack Badges -->
-        <div class="mt-7 flex flex-wrap items-center justify-center gap-2">
-          <span class="text-xs text-zinc-400 bg-white/[0.04] border border-white/[0.06] px-2.5 py-1 rounded-full">Electron</span>
-          <span class="text-xs text-zinc-400 bg-white/[0.04] border border-white/[0.06] px-2.5 py-1 rounded-full">React 19</span>
-          <span class="text-xs text-zinc-400 bg-white/[0.04] border border-white/[0.06] px-2.5 py-1 rounded-full">TypeScript</span>
-          <span class="text-xs text-zinc-400 bg-white/[0.04] border border-white/[0.06] px-2.5 py-1 rounded-full">Go Proxy</span>
-          <span class="text-xs text-zinc-400 bg-white/[0.04] border border-white/[0.06] px-2.5 py-1 rounded-full">Teleport tsh</span>
-          <span class="text-xs text-zinc-400 bg-white/[0.04] border border-white/[0.06] px-2.5 py-1 rounded-full">Radar</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── MOTIVATION ───────────────────────────────────────────────── -->
-    <section class="py-20 px-6 border-t border-white/[0.06]">
-      <div class="max-w-4xl mx-auto">
-        <div class="max-w-2xl">
-          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-5" data-i18n-html="motivation.title">
-            Why <span class="gradient-text">Captain?</span>
-          </h2>
-          <div class="space-y-4 text-zinc-400 text-sm sm:text-base leading-relaxed">
-            <p data-i18n="motivation.p1">
-              Working with Radar across Teleport-protected Kubernetes clusters usually means jumping back to the terminal whenever a certificate expires, juggling browser popups, or running Teleport Connect on the side.
-            </p>
-            <p data-i18n="motivation.p2">
-              Captain wraps Radar in a focused desktop workspace backed by your real kubeconfig and system tsh binary. When a session is missing, expired, or revoked, Captain prompts right inside the app — keeping password, hardware key, and one-time code in one screen — and reconnects Radar as soon as you're back in.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── FEATURES ─────────────────────────────────────────────────── -->
-    <section id="features" class="py-20 px-6 border-t border-white/[0.06]">
-      <div class="max-w-5xl mx-auto">
-        <div class="text-center mb-12">
-          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-3" data-i18n="features.title">
-            Built for daily cluster work
-          </h2>
-          <p class="text-zinc-400 text-sm sm:text-base max-w-xl mx-auto" data-i18n="features.subtitle">
-            Everything needed to run Radar smoothly behind Teleport — without bloat.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <!-- Feature 1: In-App Teleport Sign-In -->
-          <div class="feature-card bg-white/[0.03] border border-white/[0.07] rounded-xl p-5">
-            <div class="w-9 h-9 rounded-lg bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center mb-3.5">
-              <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
-            </div>
-            <h3 class="font-semibold text-sm mb-1.5 text-zinc-100" data-i18n="feature.auth.title">In-App Teleport Sign-In</h3>
-            <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed" data-i18n="feature.auth.desc">
-              Password, YubiKey / FIDO2 with PIN, Touch ID / passkey, and TOTP stay inside Captain. No browser window and no Teleport Connect.
-            </p>
-          </div>
-
-          <!-- Feature 2: Local Go Proxy -->
-          <div class="feature-card bg-white/[0.03] border border-white/[0.07] rounded-xl p-5">
-            <div class="w-9 h-9 rounded-lg bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center mb-3.5">
-              <i data-lucide="network" class="w-4 h-4 text-emerald-400"></i>
-            </div>
-            <h3 class="font-semibold text-sm mb-1.5 text-zinc-100" data-i18n="feature.proxy.title">Local Go Proxy</h3>
-            <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed" data-i18n="feature.proxy.desc">
-              Radar talks only to a local loopback proxy using your real kubeconfig. Kubernetes RBAC errors stay RBAC errors; unreachable clusters stay offline.
-            </p>
-          </div>
-
-          <!-- Feature 3: Five-Slot View Palettes -->
-          <div class="feature-card bg-white/[0.03] border border-white/[0.07] rounded-xl p-5">
-            <div class="w-9 h-9 rounded-lg bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center mb-3.5">
-              <i data-lucide="layout-grid" class="w-4 h-4 text-emerald-400"></i>
-            </div>
-            <h3 class="font-semibold text-sm mb-1.5 text-zinc-100" data-i18n="feature.palettes.title">Five-Slot View Palettes</h3>
-            <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed" data-i18n="feature.palettes.desc">
-              Save cluster → namespace → resource views in named palettes over a blurred Radar view. Drag onto the live view to open, or jump via Alt+1–5.
-            </p>
-          </div>
-
-          <!-- Feature 4: Automatic Cluster Sync -->
-          <div class="feature-card bg-white/[0.03] border border-white/[0.07] rounded-xl p-5">
-            <div class="w-9 h-9 rounded-lg bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center mb-3.5">
-              <i data-lucide="server" class="w-4 h-4 text-emerald-400"></i>
-            </div>
-            <h3 class="font-semibold text-sm mb-1.5 text-zinc-100" data-i18n="feature.sync.title">Automatic Cluster Sync</h3>
-            <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed" data-i18n="feature.sync.desc">
-              Loads every Kubernetes cluster your Teleport account can access after sign-in and tracks Radar's active cluster live without polling.
-            </p>
-          </div>
-
-          <!-- Feature 5: Diagnostics & Shortcuts -->
-          <div class="feature-card bg-white/[0.03] border border-white/[0.07] rounded-xl p-5">
-            <div class="w-9 h-9 rounded-lg bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center mb-3.5">
-              <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
-            </div>
-            <h3 class="font-semibold text-sm mb-1.5 text-zinc-100" data-i18n="feature.controls.title">Embedded Console &amp; Shortcuts</h3>
-            <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed" data-i18n="feature.controls.desc">
-              Optional interactive tsh diagnostic console during login plus customizable shortcuts with Radar collision warnings.
-            </p>
-          </div>
-
-          <!-- Feature 6: Cross-Platform & Clean Licensing -->
-          <div class="feature-card bg-white/[0.03] border border-white/[0.07] rounded-xl p-5">
-            <div class="w-9 h-9 rounded-lg bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center mb-3.5">
-              <i data-lucide="package-check" class="w-4 h-4 text-emerald-400"></i>
-            </div>
-            <h3 class="font-semibold text-sm mb-1.5 text-zinc-100" data-i18n="feature.packaging.title">Cross-Platform &amp; 0BSD</h3>
-            <p class="text-zinc-400 text-xs sm:text-sm leading-relaxed" data-i18n="feature.packaging.desc">
-              Native builds for macOS, Windows, and Linux with English &amp; German UI. Own code under 0BSD with strictly permissive dependencies.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── HOW IT WORKS & SHORTCUTS ─────────────────────────────────── -->
-    <section id="how-it-works" class="py-20 px-6 border-t border-white/[0.06]">
-      <div class="max-w-5xl mx-auto">
-        <div class="text-center mb-12">
-          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-3" data-i18n="how.title">
-            How it works
-          </h2>
-          <p class="text-zinc-400 text-sm sm:text-base max-w-xl mx-auto" data-i18n="how.subtitle">
-            Radar talks only to a local proxy — keeping credentials, hardware keys, and cluster states clean.
-          </p>
-        </div>
-
-        <!-- 3-Node Architecture Flow -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch mb-8">
-          <div class="arch-node bg-white/[0.03] border border-white/[0.07] rounded-xl p-5 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400">01</span>
-                <i data-lucide="monitor" class="w-4 h-4 text-zinc-400"></i>
-              </div>
-              <h3 class="font-semibold text-sm text-zinc-100 mb-1.5" data-i18n="how.step1.title">Embedded Radar UI</h3>
-              <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed" data-i18n="how.step1.desc">
-                Captain launches your local radar binary and embeds it with live overlays, blurred backdrops, and five-slot view palettes.
-              </p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-white/[0.06] text-[11px] font-mono text-zinc-500">
-              radar / kubectl-radar
-            </div>
-          </div>
-
-          <div class="arch-node bg-emerald-500/[0.05] border border-emerald-500/25 rounded-xl p-5 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400">02</span>
-                <i data-lucide="arrow-left-right" class="w-4 h-4 text-emerald-400"></i>
-              </div>
-              <h3 class="font-semibold text-sm text-zinc-100 mb-1.5" data-i18n="how.step2.title">Local Go Proxy</h3>
-              <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed" data-i18n="how.step2.desc">
-                Bridges Radar to your real kubeconfig over loopback TLS, tracks the active cluster, and detects expired Teleport sessions.
-              </p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-emerald-500/15 text-[11px] font-mono text-emerald-400/80">
-              k8s-proxy · 127.0.0.1
-            </div>
-          </div>
-
-          <div class="arch-node bg-white/[0.03] border border-white/[0.07] rounded-xl p-5 flex flex-col justify-between">
-            <div>
-              <div class="flex items-center justify-between mb-3">
-                <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-400">03</span>
-                <i data-lucide="key-round" class="w-4 h-4 text-zinc-400"></i>
-              </div>
-              <h3 class="font-semibold text-sm text-zinc-100 mb-1.5" data-i18n="how.step3.title">System tsh &amp; Kubeconfig</h3>
-              <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed" data-i18n="how.step3.desc">
-                Uses your installed tsh CLI for FIDO2 hardware keys, passkeys, and TOTP, then syncs clusters and reconnects Radar.
-              </p>
-            </div>
-            <div class="mt-4 pt-3 border-t border-white/[0.06] text-[11px] font-mono text-zinc-500">
-              ~/.kube/config · tsh
-            </div>
-          </div>
-        </div>
-
-        <!-- Failure Semantics + Default Shortcuts -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <!-- Semantics Card -->
-          <div class="bg-white/[0.02] border border-white/[0.07] rounded-xl p-5">
-            <h3 class="font-semibold text-sm text-zinc-100 mb-3.5 flex items-center gap-2">
-              <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i>
-              <span data-i18n="how.semantics.title">Predictable error handling</span>
-            </h3>
-            <ul class="space-y-3 text-xs sm:text-sm text-zinc-400">
-              <li class="flex items-start gap-2.5">
-                <span class="mt-1.5 w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-                <span data-i18n-html="how.semantics.auth">
-                  <strong class="text-zinc-200">Expired or revoked Teleport session</strong> — Captain opens the in-app login screen and reconnects Radar automatically.
-                </span>
-              </li>
-              <li class="flex items-start gap-2.5">
-                <span class="mt-1.5 w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-                <span data-i18n-html="how.semantics.rbac">
-                  <strong class="text-zinc-200">Kubernetes permission error</strong> — Stays a normal RBAC permission error inside Radar.
-                </span>
-              </li>
-              <li class="flex items-start gap-2.5">
-                <span class="mt-1.5 w-2 h-2 rounded-full bg-zinc-500 shrink-0"></span>
-                <span data-i18n-html="how.semantics.offline">
-                  <strong class="text-zinc-200">Unreachable cluster</strong> — Stays offline instead of triggering a false sign-in loop.
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Keyboard Shortcuts Card -->
-          <div class="bg-white/[0.02] border border-white/[0.07] rounded-xl p-5">
-            <h3 class="font-semibold text-sm text-zinc-100 mb-3.5 flex items-center gap-2">
-              <i data-lucide="keyboard" class="w-4 h-4 text-emerald-400"></i>
-              <span data-i18n="shortcuts.title">Default shortcuts</span>
-            </h3>
-            <div class="divide-y divide-white/[0.06] text-xs sm:text-sm">
-              <div class="py-2 first:pt-0 flex items-center justify-between gap-3">
-                <span class="text-zinc-400" data-i18n="shortcuts.palette">Toggle five-slot view palettes</span>
-                <span class="flex items-center gap-1 shrink-0"><kbd class="kbd-cap">Cmd/Ctrl</kbd><kbd class="kbd-cap">P</kbd></span>
-              </div>
-              <div class="py-2 flex items-center justify-between gap-3">
-                <span class="text-zinc-400" data-i18n="shortcuts.slots">Jump to saved palette slot</span>
-                <span class="flex items-center gap-1 shrink-0"><kbd class="kbd-cap">Alt</kbd><kbd class="kbd-cap">1–5</kbd></span>
-              </div>
-              <div class="py-2 flex items-center justify-between gap-3">
-                <span class="text-zinc-400" data-i18n="shortcuts.settings">Open Captain settings</span>
-                <span class="flex items-center gap-1 shrink-0"><kbd class="kbd-cap">Cmd/Ctrl</kbd><kbd class="kbd-cap">,</kbd></span>
-              </div>
-              <div class="py-2 flex items-center justify-between gap-3">
-                <span class="text-zinc-400" data-i18n="shortcuts.login">Start Teleport sign-in</span>
-                <span class="flex items-center gap-1 shrink-0"><kbd class="kbd-cap">Cmd/Ctrl</kbd><kbd class="kbd-cap">Shift</kbd><kbd class="kbd-cap">L</kbd></span>
-              </div>
-              <div class="py-2 pb-0 flex items-center justify-between gap-3">
-                <span class="text-zinc-400" data-i18n="shortcuts.reconnect">Refresh cluster connection</span>
-                <span class="flex items-center gap-1 shrink-0"><kbd class="kbd-cap">Cmd/Ctrl</kbd><kbd class="kbd-cap">Shift</kbd><kbd class="kbd-cap">R</kbd></span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ── INSTALL & QUICK START ────────────────────────────────────── -->
-    <section id="install" class="py-20 px-6 border-t border-white/[0.06]">
-      <div class="max-w-4xl mx-auto">
-        <div class="text-center mb-10">
-          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-3" data-i18n="install.title">
-            Install in minutes
-          </h2>
-          <p class="text-zinc-400 text-sm sm:text-base max-w-xl mx-auto" data-i18n="install.subtitle">
-            Download the package for your platform from GitHub Releases or run Captain from source.
-          </p>
-        </div>
-
-        <!-- Prerequisites Strip -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
-          <a
-            href="https://goteleport.com/docs/installation/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="feature-card flex items-start gap-3 p-4 rounded-xl bg-white/[0.02] border border-white/[0.07]"
-          >
-            <div class="w-8 h-8 rounded-lg bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center shrink-0 mt-0.5">
-              <i data-lucide="key" class="w-4 h-4 text-emerald-400"></i>
-            </div>
-            <div>
-              <div class="text-xs sm:text-sm font-semibold text-zinc-100 flex items-center gap-1.5">
-                <code class="font-mono text-emerald-400">tsh</code>
-                <span class="text-zinc-500 font-normal" data-i18n="prereq.required">Required</span>
-              </div>
-              <p class="text-xs text-zinc-400 mt-1 leading-relaxed" data-i18n="prereq.tsh">
-                Performs Teleport sign-in and writes cluster access. Using the system binary keeps hardware-key support intact.
-              </p>
-            </div>
-          </a>
-
-          <a
-            href="https://github.com/skyhook-io/radar"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="feature-card flex items-start gap-3 p-4 rounded-xl bg-white/[0.02] border border-white/[0.07]"
-          >
-            <div class="w-8 h-8 rounded-lg bg-emerald-400/10 border border-emerald-400/20 flex items-center justify-center shrink-0 mt-0.5">
-              <i data-lucide="radar" class="w-4 h-4 text-emerald-400"></i>
-            </div>
-            <div>
-              <div class="text-xs sm:text-sm font-semibold text-zinc-100 flex items-center gap-1.5">
-                <code class="font-mono text-emerald-400">radar</code>
-                <span class="text-zinc-500 font-normal" data-i18n="prereq.required">Required</span>
-              </div>
-              <p class="text-xs text-zinc-400 mt-1 leading-relaxed" data-i18n="prereq.radar">
-                The Kubernetes workspace Captain embeds (radar or kubectl-radar on PATH or set in Captain settings).
-              </p>
-            </div>
-          </a>
-        </div>
-
-        <!-- Platform Switcher Tabs -->
-        <div class="flex flex-wrap items-center justify-center gap-2 mb-7" role="tablist" aria-label="Installation platform">
-          <button
-            id="tab-btn-macos"
-            type="button"
-            role="tab"
-            aria-selected="true"
-            aria-controls="install-pane-macos"
-            onclick="switchInstallTab('macos')"
-            class="install-tab-btn active px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all"
-          >
-            <i data-lucide="laptop" class="w-4 h-4"></i>
-            <span>macOS</span>
-          </button>
-          <button
-            id="tab-btn-windows"
-            type="button"
-            role="tab"
-            aria-selected="false"
-            aria-controls="install-pane-windows"
-            onclick="switchInstallTab('windows')"
-            class="install-tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all"
-          >
-            <i data-lucide="app-window" class="w-4 h-4"></i>
-            <span>Windows</span>
-          </button>
-          <button
-            id="tab-btn-linux"
-            type="button"
-            role="tab"
-            aria-selected="false"
-            aria-controls="install-pane-linux"
-            onclick="switchInstallTab('linux')"
-            class="install-tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all"
-          >
-            <i data-lucide="terminal-square" class="w-4 h-4"></i>
-            <span>Linux</span>
-          </button>
-          <button
-            id="tab-btn-source"
-            type="button"
-            role="tab"
-            aria-selected="false"
-            aria-controls="install-pane-source"
-            onclick="switchInstallTab('source')"
-            class="install-tab-btn px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center gap-2 transition-all"
-          >
-            <i data-lucide="code-2" class="w-4 h-4"></i>
-            <span data-i18n="install.tab_source">From Source</span>
-          </button>
-        </div>
-
-        <!-- TAB 1: macOS -->
-        <div id="install-pane-macos" role="tabpanel" class="space-y-4">
-          <div class="flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain-1.2.0-arm64.dmg"
-              class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-lg transition-colors"
-            >
-              <i data-lucide="download" class="w-4 h-4"></i>
-              <span>Captain-1.2.0-arm64.dmg</span>
-            </a>
-            <a
-              href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain-1.2.0-arm64-mac.zip"
-              class="inline-flex items-center gap-2 bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.08] text-xs sm:text-sm px-4 py-2.5 rounded-lg transition-colors"
-            >
-              <i data-lucide="file-archive" class="w-4 h-4 text-emerald-400"></i>
-              <span>Captain-1.2.0-arm64-mac.zip</span>
-            </a>
-          </div>
-
-          <p class="text-xs sm:text-sm text-zinc-400 text-center max-w-2xl mx-auto" data-i18n="install.macos_desc">
-            Open the .dmg and drag Captain to Applications (or unzip the .zip). Because the app is not code-signed, right-click → Open on first launch or remove the quarantine attribute:
-          </p>
-
-          <div class="code-block rounded-xl overflow-hidden font-mono text-xs sm:text-sm shadow-xl">
-            <div class="flex items-center justify-between px-4 py-2.5 border-b border-[#30363d] bg-[#161b22]">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56]"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f]"></span>
-                <span class="ml-2 text-xs text-zinc-400">zsh</span>
-              </div>
-              <button
-                type="button"
-                onclick="copyCode(this, 'code-macos')"
-                class="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] px-2.5 py-1 rounded transition-colors"
-                aria-label="Copy macOS quarantine command"
-              >
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span class="copy-text" data-i18n="install.copy">Copy</span>
-              </button>
-            </div>
-            <div class="p-5 text-[#e6edf3] overflow-x-auto">
-              <pre id="code-macos" class="whitespace-pre">xattr -dr com.apple.quarantine "/Applications/Captain.app"</pre>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 2: Windows -->
-        <div id="install-pane-windows" role="tabpanel" class="space-y-4 hidden">
-          <div class="flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain.Setup.1.2.0.exe"
-              class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-lg transition-colors"
-            >
-              <i data-lucide="download" class="w-4 h-4"></i>
-              <span>Captain.Setup.1.2.0.exe</span>
-            </a>
-          </div>
-
-          <p class="text-xs sm:text-sm text-zinc-400 text-center max-w-2xl mx-auto" data-i18n="install.windows_desc">
-            Run the NSIS installer (.exe), choose your installation folder, and launch Captain from the Start menu. Since the binary is unsigned, confirm Windows SmartScreen on first launch.
-          </p>
-
-          <div class="code-block rounded-xl overflow-hidden font-mono text-xs sm:text-sm shadow-xl">
-            <div class="flex items-center justify-between px-4 py-2.5 border-b border-[#30363d] bg-[#161b22]">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56]"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f]"></span>
-                <span class="ml-2 text-xs text-zinc-400">powershell</span>
-              </div>
-              <button
-                type="button"
-                onclick="copyCode(this, 'code-windows')"
-                class="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] px-2.5 py-1 rounded transition-colors"
-                aria-label="Copy Windows verification commands"
-              >
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span class="copy-text" data-i18n="install.copy">Copy</span>
-              </button>
-            </div>
-            <div class="p-5 text-[#e6edf3] overflow-x-auto">
-              <pre id="code-windows" class="whitespace-pre"><span class="text-zinc-500"># Verify tsh and radar are available on PATH</span>
-where.exe tsh
-where.exe radar</pre>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 3: Linux -->
-        <div id="install-pane-linux" role="tabpanel" class="space-y-4 hidden">
-          <div class="flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/captain_1.2.0_amd64.deb"
-              class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-lg transition-colors"
-            >
-              <i data-lucide="download" class="w-4 h-4"></i>
-              <span>captain_1.2.0_amd64.deb</span>
-            </a>
-            <a
-              href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain-1.2.0.AppImage"
-              class="inline-flex items-center gap-2 bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.08] text-xs sm:text-sm px-4 py-2.5 rounded-lg transition-colors"
-            >
-              <i data-lucide="package" class="w-4 h-4 text-emerald-400"></i>
-              <span>Captain-1.2.0.AppImage</span>
-            </a>
-          </div>
-
-          <div class="code-block rounded-xl overflow-hidden font-mono text-xs sm:text-sm shadow-xl">
-            <div class="flex items-center justify-between px-4 py-2.5 border-b border-[#30363d] bg-[#161b22]">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56]"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f]"></span>
-                <span class="ml-2 text-xs text-zinc-400">bash</span>
-              </div>
-              <button
-                type="button"
-                onclick="copyCode(this, 'code-linux')"
-                class="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] px-2.5 py-1 rounded transition-colors"
-                aria-label="Copy Linux install commands"
-              >
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span class="copy-text" data-i18n="install.copy">Copy</span>
-              </button>
-            </div>
-            <div class="p-5 text-[#e6edf3] overflow-x-auto">
-              <pre id="code-linux" class="whitespace-pre"><span class="text-zinc-500"># Debian / Ubuntu (.deb)</span>
-sudo apt install ./captain_1.2.0_amd64.deb
-
-<span class="text-zinc-500"># Or run the AppImage directly</span>
-chmod +x Captain-1.2.0.AppImage
-./Captain-1.2.0.AppImage</pre>
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 4: From Source -->
-        <div id="install-pane-source" role="tabpanel" class="space-y-4 hidden">
-          <p class="text-xs sm:text-sm text-zinc-400 text-center" data-i18n="install.source_desc">
-            Prerequisites: Node.js ≥ 22, npm 10+, and Go 1.26+ (for the local Kubernetes proxy).
-          </p>
-
-          <div class="code-block rounded-xl overflow-hidden font-mono text-xs sm:text-sm shadow-xl">
-            <div class="flex items-center justify-between px-4 py-2.5 border-b border-[#30363d] bg-[#161b22]">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f56]"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-[#ffbd2e]"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-[#27c93f]"></span>
-                <span class="ml-2 text-xs text-zinc-400">terminal</span>
-              </div>
-              <button
-                type="button"
-                onclick="copyCode(this, 'code-source')"
-                class="flex items-center gap-1.5 text-xs text-zinc-400 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.08] px-2.5 py-1 rounded transition-colors"
-                aria-label="Copy source build commands"
-              >
-                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                <span class="copy-text" data-i18n="install.copy">Copy</span>
-              </button>
-            </div>
-            <div class="p-5 text-[#e6edf3] overflow-x-auto">
-              <pre id="code-source" class="whitespace-pre"><span class="text-zinc-500"># 1. Clone and install dependencies</span>
-git clone https://github.com/dech-nik/Captain.git
-cd Captain
-npm install
-
-<span class="text-zinc-500"># 2. Build the Go proxy and start Captain in dev mode</span>
-npm run dev
-
-<span class="text-zinc-500"># 3. Run Go + TypeScript test suites</span>
-npm run test:all</pre>
-            </div>
-          </div>
-        </div>
-
-        <p class="text-xs text-zinc-500 text-center mt-6" data-i18n-html="install.releases_note">
-          All packages and release notes are available on <a href="https://github.com/dech-nik/Captain/releases" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">GitHub Releases</a>.
-        </p>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ── FLOATING BACK TO TOP ───────────────────────────────────────── -->
-  <button
-    id="back-to-top"
-    type="button"
-    onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
-    aria-label="Back to top"
-    class="fixed bottom-6 right-6 z-40 p-3 rounded-full bg-[#161b22] text-zinc-400 hover:text-white hover:bg-[#21262d] border border-white/[0.12] shadow-2xl backdrop-blur transition-all duration-300 opacity-0 pointer-events-none translate-y-3"
-  >
-    <i data-lucide="arrow-up" class="w-4 h-4 text-emerald-400"></i>
-  </button>
-
-  <!-- ── FOOTER ─────────────────────────────────────────────────────── -->
-  <footer class="py-10 px-6 border-t border-white/[0.06] bg-[#080808]">
-    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-2.5 text-sm text-zinc-400">
-        <img src="assets/emblem.svg" alt="" class="w-5 h-4" aria-hidden="true" />
-        <span data-i18n-html="footer.tagline">
-          <strong class="text-zinc-200 font-semibold">Captain</strong> — Radar desktop launcher with native Teleport sign-in.
-        </span>
-      </div>
-      <div class="flex flex-wrap items-center gap-5 text-xs sm:text-sm text-zinc-400">
-        <a href="https://github.com/dech-nik/Captain/releases" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors" data-i18n="footer.releases">Releases</a>
-        <a href="https://github.com/dech-nik/Captain/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors" data-i18n="footer.license">0BSD License</a>
+      <div class="topbar-actions">
+        <a
+          href="https://github.com/dech-nik/Captain/releases"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="topbar-nav-link"
+          data-i18n="nav.releases"
+        >Releases</a>
         <a
           href="https://github.com/dech-nik/Captain"
           target="_blank"
           rel="noopener noreferrer"
-          class="flex items-center gap-1.5 hover:text-white transition-colors"
+          class="topbar-nav-link"
+        >GitHub</a>
+
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button
+            type="button"
+            id="lang-en"
+            class="lang-btn is-active"
+            onclick="setLang('en')"
+            aria-label="English"
+          >EN</button>
+          <button
+            type="button"
+            id="lang-de"
+            class="lang-btn"
+            onclick="setLang('de')"
+            aria-label="Deutsch"
+          >DE</button>
+        </div>
+
+        <button
+          type="button"
+          id="mobile-toc-btn"
+          class="mobile-toc-btn"
+          aria-expanded="false"
+          aria-controls="mobile-toc-drawer"
+          onclick="toggleMobileToc()"
         >
-          <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              fill-rule="evenodd"
-              clip-rule="evenodd"
-              d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-            />
-          </svg>
-          <span data-i18n="footer.repo">Repository</span>
-        </a>
+          <span data-i18n="nav.contents">Contents</span>
+        </button>
       </div>
     </div>
-  </footer>
+
+    <!-- Mobile TOC Drawer -->
+    <nav id="mobile-toc-drawer" class="mobile-toc-drawer" aria-label="Table of contents">
+      <ul class="toc-list">
+        <li><a href="#overview" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.overview">Overview</a></li>
+        <li><a href="#prerequisites" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.prerequisites">Prerequisites</a></li>
+        <li><a href="#installation" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.installation">Installation</a></li>
+        <li><a href="#teleport" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.teleport">Teleport sign-in</a></li>
+        <li><a href="#palettes" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.palettes">View palettes</a></li>
+        <li><a href="#shortcuts" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.shortcuts">Keyboard shortcuts</a></li>
+        <li><a href="#architecture" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.architecture">Architecture</a></li>
+        <li><a href="#source" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.source">Building from source</a></li>
+        <li><a href="#licensing" class="toc-link" onclick="toggleMobileToc(false)" data-i18n="toc.licensing">Licensing</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="docs-shell">
+    <!-- Sticky Sidebar TOC -->
+    <aside class="sidebar" aria-label="Table of contents">
+      <p class="sidebar-label" data-i18n="nav.contents">On this page</p>
+      <nav>
+        <ul class="toc-list">
+          <li><a href="#overview" class="toc-link is-active" data-i18n="toc.overview">Overview</a></li>
+          <li><a href="#prerequisites" class="toc-link" data-i18n="toc.prerequisites">Prerequisites</a></li>
+          <li><a href="#installation" class="toc-link" data-i18n="toc.installation">Installation</a></li>
+          <li><a href="#teleport" class="toc-link" data-i18n="toc.teleport">Teleport sign-in</a></li>
+          <li><a href="#palettes" class="toc-link" data-i18n="toc.palettes">View palettes</a></li>
+          <li><a href="#shortcuts" class="toc-link" data-i18n="toc.shortcuts">Keyboard shortcuts</a></li>
+          <li><a href="#architecture" class="toc-link" data-i18n="toc.architecture">Architecture</a></li>
+          <li><a href="#source" class="toc-link" data-i18n="toc.source">Building from source</a></li>
+          <li><a href="#licensing" class="toc-link" data-i18n="toc.licensing">Licensing</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Main Documentation Content -->
+    <main id="main-content" class="docs-content">
+
+      <!-- Overview -->
+      <section id="overview" class="doc-section">
+        <h1 class="doc-title">Captain</h1>
+        <p class="doc-lead" data-i18n-html="overview.lead">
+          A desktop launcher for <a href="https://github.com/skyhook-io/radar" target="_blank" rel="noopener noreferrer">Radar</a> with native in-app <a href="https://goteleport.com/" target="_blank" rel="noopener noreferrer">Teleport</a> sign-in through <code>tsh</code>.
+        </p>
+
+        <div class="action-row">
+          <a
+            href="https://github.com/dech-nik/Captain/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-primary"
+            data-i18n="overview.download"
+          >Download v1.2.0</a>
+          <a href="#installation" class="inline-action" data-i18n="overview.install_link">Install guide</a>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <a
+            href="https://github.com/dech-nik/Captain/blob/main/CHANGELOG.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-action"
+            data-i18n="overview.changelog"
+          >Changelog</a>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <a
+            href="https://github.com/dech-nik/Captain"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-action"
+          >GitHub</a>
+        </div>
+
+        <p data-i18n-html="overview.p1">
+          Captain starts <code>radar</code> (or <code>kubectl-radar</code>) on your machine and signs you in to Teleport through the system <code>tsh</code> CLI. When a Teleport session is missing, expired, or revoked, Captain opens a sign-in screen directly inside the app — password, hardware security key, and one-time code stay there, with no browser window and no Teleport Connect.
+        </p>
+        <p data-i18n="overview.p2">
+          After signing in, Captain can load every Kubernetes cluster your Teleport account is allowed to use and embeds Radar behind a local loopback proxy. The Captain interface is available in English and German.
+        </p>
+      </section>
+
+      <!-- Prerequisites -->
+      <section id="prerequisites" class="doc-section">
+        <h2 data-i18n="prereq.title">Prerequisites</h2>
+        <p data-i18n-html="prereq.intro">
+          Captain does not ship Radar or <code>tsh</code>. Both must already be installed on your machine — either on <code>PATH</code> or configured in Captain settings (<kbd>Cmd/Ctrl</kbd> + <kbd>,</kbd>).
+        </p>
+
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th data-i18n="prereq.col_tool">Tool</th>
+                <th data-i18n="prereq.col_why">Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <a href="https://goteleport.com/docs/installation/" target="_blank" rel="noopener noreferrer"><code>tsh</code></a>
+                </td>
+                <td data-i18n="prereq.tsh_desc">
+                  Performs the Teleport login and writes cluster access. Using the system binary keeps FIDO2 hardware-key support intact.
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <a href="https://github.com/skyhook-io/radar" target="_blank" rel="noopener noreferrer"><code>radar</code></a> / <code>kubectl-radar</code>
+                </td>
+                <td data-i18n="prereq.radar_desc">
+                  The local Kubernetes workspace that Captain embeds.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p data-i18n-html="prereq.kubeconfig">
+          Captain reads cluster contexts from your existing kubeconfig (<code>~/.kube/config</code> or <code>KUBECONFIG</code>).
+        </p>
+      </section>
+
+      <!-- Installation -->
+      <section id="installation" class="doc-section">
+        <h2 data-i18n="install.title">Installation</h2>
+        <p data-i18n-html="install.intro">
+          Download the package for your platform from <a href="https://github.com/dech-nik/Captain/releases" target="_blank" rel="noopener noreferrer">GitHub Releases</a>. Because the app is not code-signed, your operating system may ask you to confirm the first launch.
+        </p>
+
+        <div class="tab-bar" role="tablist" aria-label="Operating system">
+          <button
+            type="button"
+            id="tab-btn-macos"
+            class="tab-btn is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="tab-panel-macos"
+            onclick="switchInstallTab('macos')"
+          >macOS</button>
+          <button
+            type="button"
+            id="tab-btn-windows"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-panel-windows"
+            onclick="switchInstallTab('windows')"
+          >Windows</button>
+          <button
+            type="button"
+            id="tab-btn-linux"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-panel-linux"
+            onclick="switchInstallTab('linux')"
+          >Linux</button>
+        </div>
+
+        <!-- macOS -->
+        <div id="tab-panel-macos" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-macos">
+          <div class="download-links">
+            <a
+              href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain-1.2.0-arm64.dmg"
+              class="download-chip is-primary"
+            >Captain-1.2.0-arm64.dmg</a>
+            <a
+              href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain-1.2.0-arm64-mac.zip"
+              class="download-chip"
+            >Captain-1.2.0-arm64-mac.zip</a>
+          </div>
+          <p data-i18n-html="install.macos_steps">
+            Open the <code>.dmg</code> and drag Captain to Applications (or unzip the <code>.zip</code> and move <code>Captain.app</code> there). If macOS blocks the first launch, right-click the app, choose <strong>Open</strong>, and confirm — or clear the quarantine attribute:
+          </p>
+          <div class="code-wrap">
+            <button type="button" class="copy-btn" onclick="copyCode(this, 'code-macos')" data-i18n="action.copy">Copy</button>
+            <pre><code id="code-macos">xattr -dr com.apple.quarantine "/Applications/Captain.app"</code></pre>
+          </div>
+        </div>
+
+        <!-- Windows -->
+        <div id="tab-panel-windows" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-windows" hidden>
+          <div class="download-links">
+            <a
+              href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain.Setup.1.2.0.exe"
+              class="download-chip is-primary"
+            >Captain.Setup.1.2.0.exe</a>
+          </div>
+          <p data-i18n-html="install.windows_steps">
+            Run the NSIS installer (<code>.exe</code>), choose an installation folder, and start Captain from the Start menu. Verify that <code>tsh</code> and <code>radar</code> are on your <code>PATH</code> (or configure custom paths in Captain settings):
+          </p>
+          <div class="code-wrap">
+            <button type="button" class="copy-btn" onclick="copyCode(this, 'code-windows')" data-i18n="action.copy">Copy</button>
+            <pre><code id="code-windows">where.exe tsh
+where.exe radar</code></pre>
+          </div>
+        </div>
+
+        <!-- Linux -->
+        <div id="tab-panel-linux" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-linux" hidden>
+          <div class="download-links">
+            <a
+              href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/captain_1.2.0_amd64.deb"
+              class="download-chip is-primary"
+            >captain_1.2.0_amd64.deb</a>
+            <a
+              href="https://github.com/dech-nik/Captain/releases/download/v1.2.0/Captain-1.2.0.AppImage"
+              class="download-chip"
+            >Captain-1.2.0.AppImage</a>
+          </div>
+          <p data-i18n-html="install.linux_steps">
+            Install the Debian package with <code>apt</code> or make the AppImage executable and run it directly:
+          </p>
+          <div class="code-wrap">
+            <button type="button" class="copy-btn" onclick="copyCode(this, 'code-linux')" data-i18n="action.copy">Copy</button>
+            <pre><code id="code-linux"><span class="code-comment"># Debian / Ubuntu</span>
+sudo apt install ./captain_1.2.0_amd64.deb
+
+<span class="code-comment"># AppImage</span>
+chmod +x Captain-1.2.0.AppImage
+./Captain-1.2.0.AppImage</code></pre>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
 
   <script src="i18n.js"></script>
   <script src="app.js"></script>
