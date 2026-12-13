@@ -247,6 +247,12 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
     singular: 'Gateway',
     pluralLabel: 'Gateways'
   },
+  gatewayclasses: {
+    category: 'network',
+    singular: 'GatewayClass',
+    pluralLabel: 'GatewayClasses',
+    clusterScoped: true
+  },
   httproutes: {
     category: 'network',
     singular: 'HTTPRoute',
