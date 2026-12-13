@@ -698,6 +698,62 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
     pluralLabel: 'Nodes',
     clusterScoped: true
   },
+  componentstatuses: {
+    category: 'nodes',
+    singular: 'ComponentStatus',
+    pluralLabel: 'ComponentStatuses',
+    clusterScoped: true
+  },
+  nodepools: {
+    category: 'capacity',
+    singular: 'NodePool',
+    pluralLabel: 'NodePools',
+    clusterScoped: true
+  },
+  nodeclaims: {
+    category: 'capacity',
+    singular: 'NodeClaim',
+    pluralLabel: 'NodeClaims',
+    clusterScoped: true
+  },
+  ec2nodeclasses: {
+    category: 'capacity',
+    singular: 'EC2NodeClass',
+    pluralLabel: 'EC2NodeClasses',
+    clusterScoped: true
+  },
+  aksnodeclasses: {
+    category: 'capacity',
+    singular: 'AKSNodeClass',
+    pluralLabel: 'AKSNodeClasses',
+    clusterScoped: true
+  },
+  gcpnodeclasses: {
+    category: 'capacity',
+    singular: 'GCPNodeClass',
+    pluralLabel: 'GCPNodeClasses',
+    clusterScoped: true
+  },
+  machines: {
+    category: 'nodes',
+    singular: 'Machine',
+    pluralLabel: 'Machines'
+  },
+  machinedeployments: {
+    category: 'nodes',
+    singular: 'MachineDeployment',
+    pluralLabel: 'MachineDeployments'
+  },
+  machinesets: {
+    category: 'nodes',
+    singular: 'MachineSet',
+    pluralLabel: 'MachineSets'
+  },
+  kubeadmcontrolplanes: {
+    category: 'nodes',
+    singular: 'KubeadmControlPlane',
+    pluralLabel: 'KubeadmControlPlanes'
+  },
   namespaces: {
     category: 'config',
     singular: 'Namespace',
