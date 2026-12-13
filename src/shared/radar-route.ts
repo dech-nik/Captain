@@ -1053,6 +1053,101 @@ function resolveResourceSpec(rawSlug: string, apiGroup?: string | null): K8sKind
 
   return K8S_PLURAL_SPECS[canonical]
 }
+function inferCategoryFromApiGroup(apiGroup?: string | null): ViewResourceCategory {
+  const group = (apiGroup || '').trim().toLowerCase()
+  if (!group) return 'crd'
+
+  if (
+    group === 'networking.k8s.io' ||
+    group === 'discovery.k8s.io' ||
+    group.includes('networking') ||
+    group.includes('gateway') ||
+    group.includes('istio.io') ||
+    group.includes('traefik.') ||
+    group.includes('cilium.io') ||
+    group.includes('projectcalico.org') ||
+    group.includes('projectcontour.io') ||
+    group.includes('linkerd.io') ||
+    group.includes('k8s.nginx.org') ||
+    group === 'elbv2.k8s.aws' ||
+    group === 'vpcresources.k8s.aws'
+  ) {
+    return 'network'
+  }
+  if (
+    group === 'postgresql.cnpg.io' ||
+    group === 'barmancloud.cnpg.io' ||
+    group === 'acid.zalan.do'
+  ) {
+    return 'database'
+  }
+  if (
+    group === 'argoproj.io' ||
+    group.endsWith('.fluxcd.io')
+  ) {
+    return 'gitops'
+  }
+  if (
+    group.startsWith('karpenter.') ||
+    group === 'cluster.x-k8s.io' ||
+    group.endsWith('.cluster.x-k8s.io') ||
+    group === 'autoscaling.x-k8s.io'
+  ) {
+    return 'capacity'
+  }
+  if (
+    group === 'storage.k8s.io' ||
+    group === 'snapshot.storage.k8s.io' ||
+    group === 'ceph.rook.io' ||
+    group === 'velero.io'
+  ) {
+    return 'storage'
+  }
+  if (
+    group === 'rbac.authorization.k8s.io' ||
+    group.startsWith('security.')
+  ) {
+    return 'rbac'
+  }
+  if (
+    group === 'cert-manager.io' ||
+    group === 'acme.cert-manager.io' ||
+    group === 'external-secrets.io' ||
+    group === 'kyverno.io' ||
+    group.endsWith('.kyverno.io') ||
+    group === 'admissionregistration.k8s.io' ||
+    group === 'policy' ||
+    group === 'scheduling.k8s.io' ||
+    group === 'coordination.k8s.io' ||
+    group === 'resource.k8s.io' ||
+    group === 'flowcontrol.apiserver.k8s.io'
+  ) {
+    return 'config'
+  }
+  if (
+    group === 'apps' ||
+    group === 'batch' ||
+    group === 'autoscaling' ||
+    group === 'keda.sh' ||
+    group === 'flagger.app' ||
+    group === 'ray.io' ||
+    group === 'serving.kserve.io' ||
+    group === 'serving.knative.dev' ||
+    group === 'jobset.x-k8s.io' ||
+    group === 'leaderworkerset.x-k8s.io'
+  ) {
+    return 'workloads'
+  }
+  if (
+    group === 'monitoring.coreos.com' ||
+    group === 'opentelemetry.io' ||
+    group === 'aquasecurity.github.io'
+  ) {
+    return 'checks'
+  }
+
+  return 'crd'
+}
 function safeDecode(part: string): string {
   try {
     return decodeURIComponent(part)
