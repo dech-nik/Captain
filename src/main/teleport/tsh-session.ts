@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process'
 import { EventEmitter } from 'node:events'
 import { promisify } from 'node:util'
 import * as pty from 'node-pty'
+import { resolveLocale, translate, type AppLocale, type MessageKey } from '@shared/i18n'
 import type { LoginUiState, TeleportMetadata, TeleportMfaMode } from '@shared/types'
 import { TshPromptParser } from './prompt-parser'
 
@@ -16,6 +17,7 @@ export interface StartLoginOptions {
   mfaMode?: TeleportMfaMode
   syncAllClusters?: boolean
   defaultTerminalOpen?: boolean
+  locale?: AppLocale
 }
 
 export class TshSessionManager extends EventEmitter {
@@ -25,6 +27,11 @@ export class TshSessionManager extends EventEmitter {
   private lastTshBinaryPath: string | null = null
   private lastSyncAllClusters = true
   private lastDefaultTerminalOpen = false
+  private locale: AppLocale = 'en'
+
+  private text(key: MessageKey, vars?: Record<string, string | number>): string {
+    return translate(this.locale, key, vars)
+  }
 
   public getState(): LoginUiState | null {
     return this.state
@@ -44,6 +51,7 @@ export class TshSessionManager extends EventEmitter {
     this.lastTshBinaryPath = opts.tshBinaryPath
     this.lastSyncAllClusters = opts.syncAllClusters ?? true
     this.lastDefaultTerminalOpen = opts.defaultTerminalOpen ?? false
+    this.locale = resolveLocale(opts.locale)
     const mfaMode: TeleportMfaMode = opts.mfaMode ?? 'auto'
 
     // If no Teleport proxy address is known yet (e.g. after `tsh logout` wiped ~/.kube/config and ~/.tsh),
@@ -57,7 +65,7 @@ export class TshSessionManager extends EventEmitter {
         teleport: { ...opts.teleport, isTeleport: true, ...(username ? { username } : {}) },
         mfaMode,
         step: 'proxy_input',
-        promptText: 'Teleport-Serveradresse angeben',
+        promptText: this.text('tshEnterProxy'),
         forceTerminalOpen: this.lastDefaultTerminalOpen
       }
       this.emitState()
@@ -114,7 +122,7 @@ export class TshSessionManager extends EventEmitter {
       teleport,
       mfaMode,
       step: 'starting',
-      promptText: 'Verbindung mit Teleport wird hergestellt…',
+      promptText: this.text('tshConnecting'),
       errorMessage: undefined,
       forceTerminalOpen: Boolean(opts.defaultTerminalOpen)
     }
@@ -168,10 +176,9 @@ export class TshSessionManager extends EventEmitter {
             ...this.state,
             active: false,
             step: 'error',
-            promptText: 'Anmeldung fehlgeschlagen.',
+            promptText: this.text('tshLoginFailed'),
             errorMessage:
-              this.state.errorMessage ||
-              `Teleport-Anmeldung beendet (Code ${exitCode}). Bitte Zugangsdaten prüfen.`
+              this.state.errorMessage || this.text('tshLoginFailedDetail', { code: exitCode ?? '' })
           }
           this.emitState()
           this.emit('login-failed', { context: opts.contextName, exitCode })
@@ -183,7 +190,7 @@ export class TshSessionManager extends EventEmitter {
         ...this.state,
         active: false,
         step: 'error',
-        promptText: 'Fehler beim Starten von tsh.',
+        promptText: this.text('tshStartFailed'),
         errorMessage: msg
       }
       this.emitState()
@@ -206,7 +213,7 @@ export class TshSessionManager extends EventEmitter {
           ...this.state,
           active: true,
           step: 'syncing_kubeconfig',
-          promptText: 'Kubernetes-Cluster werden synchronisiert…',
+          promptText: this.text('tshSyncing'),
           errorMessage: undefined
         }
         this.emitState()
@@ -227,7 +234,7 @@ export class TshSessionManager extends EventEmitter {
         ...this.state,
         active: false,
         step: 'success',
-        promptText: 'Anmeldung erfolgreich abgeschlossen.',
+        promptText: this.text('tshSuccess'),
         errorMessage: undefined
       }
       this.emitState()
@@ -271,7 +278,7 @@ export class TshSessionManager extends EventEmitter {
       ...this.state,
       teleport,
       step: 'authenticating',
-      promptText: 'Anmeldedaten werden geprüft…',
+      promptText: this.text('tshChecking'),
       errorMessage: undefined
     }
     this.emitState()

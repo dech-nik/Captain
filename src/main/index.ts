@@ -9,7 +9,7 @@ import {
 } from 'electron'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
-import { resolveLocale } from '@shared/i18n'
+import { resolveLocale, translate, type MessageKey } from '@shared/i18n'
 import { buildWorkspaceViewRef } from '@shared/radar-route'
 import {
   matchesElectronInput,
@@ -338,6 +338,10 @@ function handleGlobalWindowShortcut(event: ElectronEvent, input: Input): void {
   }
 }
 
+function t(key: MessageKey, vars?: Record<string, string | number>): string {
+  return translate(resolveLocale(persistedSettings.locale), key, vars)
+}
+
 function setupApplicationMenu(): void {
   const isMac = process.platform === 'darwin'
   const prefs = computeCaptainPreferences(persistedSettings)
@@ -352,7 +356,7 @@ function setupApplicationMenu(): void {
               { role: 'about' as const },
               { type: 'separator' as const },
               {
-                label: 'Einstellungen…',
+                label: t('settingsEllipsis'),
                 accelerator: shortcuts.openSettings,
                 click: () => toggleSettingsOverlay()
               },
@@ -363,16 +367,16 @@ function setupApplicationMenu(): void {
         ]
       : []),
     {
-      label: 'Verbindung',
+      label: t('menuConnection'),
       submenu: [
         {
-          label: 'Ansichts-Paletten…',
+          label: t('menuPalettes'),
           accelerator: shortcuts.paletteMenu,
           click: () => togglePaletteOverlay()
         },
         { type: 'separator' as const },
         {
-          label: 'Bei Teleport anmelden…',
+          label: t('menuTeleportLogin'),
           accelerator: shortcuts.teleportLogin,
           click: () => {
             if (guardActionDebounce('teleportLogin')) {
@@ -381,7 +385,7 @@ function setupApplicationMenu(): void {
           }
         },
         {
-          label: 'Cluster-Verbindung erneuern',
+          label: t('menuReconnect'),
           accelerator: shortcuts.reconnectCluster,
           click: () => {
             void reconnectActiveCluster()
@@ -391,7 +395,7 @@ function setupApplicationMenu(): void {
           ? [
               { type: 'separator' as const },
               {
-                label: 'Einstellungen…',
+                label: t('settingsEllipsis'),
                 accelerator: shortcuts.openSettings,
                 click: () => toggleSettingsOverlay()
               },
@@ -402,7 +406,7 @@ function setupApplicationMenu(): void {
       ]
     },
     {
-      label: 'Bearbeiten',
+      label: t('menuEdit'),
       submenu: [
         { role: 'undo' as const },
         { role: 'redo' as const },
@@ -414,20 +418,20 @@ function setupApplicationMenu(): void {
       ]
     },
     {
-      label: 'Ansicht',
+      label: t('menuView'),
       submenu: [
         {
-          label: 'Arbeitsbereich neu laden',
+          label: t('menuReloadWorkspace'),
           accelerator: 'CmdOrCtrl+R',
           click: () => winComposer?.radarView.webContents.reload()
         },
         {
-          label: 'Entwicklerwerkzeuge (Cluster-Ansicht)',
+          label: t('menuDevtoolsCluster'),
           accelerator: 'Alt+CmdOrCtrl+I',
           click: () => winComposer?.radarView.webContents.toggleDevTools()
         },
         {
-          label: 'Entwicklerwerkzeuge (Captain UI)',
+          label: t('menuDevtoolsCaptain'),
           click: () => winComposer?.overlayView.webContents.toggleDevTools()
         },
         { type: 'separator' as const },
@@ -444,7 +448,7 @@ function triggerManualTeleportLogin(): void {
   if (!bins.resolvedTshPath) {
     publishState({
       settingsOpen: true,
-      errorMessage: 'Das `tsh` CLI wurde nicht gefunden. Bitte Pfad in den Einstellungen prüfen.'
+      errorMessage: t('errTshMissing')
     })
     return
   }
@@ -458,7 +462,7 @@ function triggerManualTeleportLogin(): void {
   const evt: ProxyAuthRequiredEvent = lastAuthRequest ?? {
     type: 'auth:required',
     context: activeSummary?.name || 'Teleport',
-    reason: 'Manuelle Teleport-Anmeldung',
+    reason: t('reasonManualLogin'),
     teleport: activeSummary?.teleport || {
       isTeleport: true,
       proxyAddr: defaultProxyHint()
@@ -486,7 +490,7 @@ function handleAuthRequired(evt: ProxyAuthRequiredEvent): void {
     publishState({
       phase: 'missing_binaries',
       errorMessage:
-        'Teleport-Anmeldung erforderlich, aber `tsh` wurde nicht im System-PATH gefunden.'
+        t('errTshRequired')
     })
     return
   }
@@ -507,7 +511,8 @@ function handleAuthRequired(evt: ProxyAuthRequiredEvent): void {
     teleport: enrichedEvt.teleport,
     mfaMode: prefs.mfaMode,
     syncAllClusters: prefs.syncAllClusters,
-    defaultTerminalOpen: prefs.showTerminalByDefault
+    defaultTerminalOpen: prefs.showTerminalByDefault,
+    locale: prefs.locale
   })
 
   publishState({
@@ -555,7 +560,7 @@ async function bootstrapBackend(): Promise<void> {
       phase: 'missing_binaries',
       binaries: bins,
       errorMessage:
-        'Das Kubernetes-Backend (`radar` / `kubectl-radar`) wurde nicht im PATH gefunden.'
+        t('errRadarMissing')
     })
     return
   }
@@ -569,7 +574,7 @@ async function bootstrapBackend(): Promise<void> {
     publishState({
       phase: 'fatal_error',
       binaries: bins,
-      errorMessage: `Lokaler Kubernetes-Proxy nicht gefunden unter: ${proxyBin}`
+      errorMessage: t('errProxyMissing', { path: proxyBin })
     })
     return
   }
@@ -619,7 +624,7 @@ async function bootstrapBackend(): Promise<void> {
       if (isQuitting) return
       publishState({
         phase: 'fatal_error',
-        errorMessage: `Lokaler Kubernetes-Proxy unerwartet beendet (Code: ${code}, Signal: ${signal}).`
+        errorMessage: t('errProxyExit', { code: code ?? '', signal: signal ?? '' })
       })
     })
 
@@ -656,7 +661,7 @@ async function bootstrapBackend(): Promise<void> {
       if (isQuitting) return
       publishState({
         phase: 'fatal_error',
-        errorMessage: `Lokaler Cluster-Dienst unerwartet beendet (Code: ${code}, Signal: ${signal}).`
+        errorMessage: t('errRadarExit', { code: code ?? '', signal: signal ?? '' })
       })
     })
 
@@ -673,7 +678,7 @@ async function bootstrapBackend(): Promise<void> {
       handleAuthRequired({
         type: 'auth:required',
         context: 'Teleport',
-        reason: 'Keine aktive Teleport-Sitzung gefunden. Bitte melden Sie sich an.',
+        reason: t('reasonNoSession'),
         teleport: {
           isTeleport: true,
           proxyAddr: tshSnapshot.proxyAddr || defaultProxyHint(),
@@ -862,7 +867,7 @@ function registerIpcHandlers(): void {
       const baseReq: ProxyAuthRequiredEvent = lastAuthRequest ?? {
         type: 'auth:required',
         context: appState.login?.context || 'Teleport',
-        reason: appState.login?.reason || 'Teleport-Anmeldung',
+        reason: appState.login?.reason || t('reasonTeleportLogin'),
         teleport: appState.login?.teleport || {
           isTeleport: true,
           proxyAddr: defaultProxyHint()
@@ -894,7 +899,8 @@ function registerIpcHandlers(): void {
         usernameOverride: teleport.username,
         mfaMode: payload?.mfaMode ?? prefs.mfaMode,
         syncAllClusters: prefs.syncAllClusters,
-        defaultTerminalOpen: prefs.showTerminalByDefault
+        defaultTerminalOpen: prefs.showTerminalByDefault,
+        locale: prefs.locale
       })
       publishState({
         phase: 'auth_required',
@@ -970,7 +976,7 @@ function registerIpcHandlers(): void {
       const baseReq = lastAuthRequest ?? {
         type: 'auth:required' as const,
         context: appState.login?.context || 'Teleport',
-        reason: appState.login?.reason || 'Teleport-Anmeldung',
+        reason: appState.login?.reason || t('reasonTeleportLogin'),
         teleport: { isTeleport: true }
       }
       const teleport = attachTeleportUser(
@@ -990,7 +996,8 @@ function registerIpcHandlers(): void {
         usernameOverride: teleport.username,
         mfaMode: nextPrefs.mfaMode,
         syncAllClusters: nextPrefs.syncAllClusters,
-        defaultTerminalOpen: nextPrefs.showTerminalByDefault
+        defaultTerminalOpen: nextPrefs.showTerminalByDefault,
+        locale: nextPrefs.locale
       })
       publishState({
         phase: 'auth_required',
