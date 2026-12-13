@@ -302,6 +302,94 @@ chmod +x Captain-1.2.0.AppImage
         </div>
       </section>
 
+      <!-- Teleport sign-in -->
+      <section id="teleport" class="doc-section">
+        <h2 data-i18n="teleport.title">Teleport sign-in</h2>
+        <p data-i18n="teleport.intro">
+          Captain runs your system tsh CLI in an integrated session whenever Teleport authentication is required. No external browser tab or Teleport Connect instance is needed.
+        </p>
+        <ul class="doc-list">
+          <li data-i18n-html="teleport.mfa">
+            <strong>Second factors</strong> — Supports hardware security keys (YubiKey / FIDO2 with PIN), platform passkeys / Touch ID, authenticator codes (TOTP), or automatic cluster selection.
+          </li>
+          <li data-i18n-html="teleport.identity">
+            <strong>Saved identity</strong> — Configure a default Teleport proxy address, username, and preferred MFA method under <strong>Settings → Teleport &amp; identity</strong> to avoid falling back to the local OS user.
+          </li>
+          <li data-i18n-html="teleport.sync">
+            <strong>Automatic cluster sync</strong> — Runs <code>tsh kube login --all</code> after sign-in so every permitted Kubernetes context becomes available immediately.
+          </li>
+          <li data-i18n-html="teleport.console">
+            <strong>Diagnostic console</strong> — Toggle the embedded interactive <code>tsh</code> terminal inside the sign-in dialog whenever you want to inspect raw CLI output.
+          </li>
+        </ul>
+      </section>
+
+      <!-- View palettes -->
+      <section id="palettes" class="doc-section">
+        <h2 data-i18n="palettes.title">View palettes</h2>
+        <p data-i18n-html="palettes.intro">
+          Press <kbd>Cmd/Ctrl</kbd> + <kbd>P</kbd> to open Captain's horizontal five-slot palette directly over a subtly blurred Radar workspace.
+        </p>
+        <ul class="doc-list">
+          <li data-i18n-html="palettes.slots">
+            <strong>Five views per palette</strong> — Each card stores a cluster, namespace scope, and Radar view (workloads, topology, Helm, GitOps, issues, and more).
+          </li>
+          <li data-i18n-html="palettes.drag">
+            <strong>Drag and drop</strong> — Drag a saved card onto the current live view (highlights green) to open it in place, or onto the bin (highlights red) to remove it.
+          </li>
+          <li data-i18n-html="palettes.multiple">
+            <strong>Named &amp; lockable palettes</strong> — Organize views into separate palettes (such as <em>Production</em>, <em>Incident</em>, or <em>Staging</em>), switch with <kbd>←</kbd> / <kbd>→</kbd>, and lock palettes against accidental edits.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Keyboard shortcuts -->
+      <section id="shortcuts" class="doc-section">
+        <h2 data-i18n="shortcuts.title">Keyboard shortcuts</h2>
+        <p data-i18n-html="shortcuts.intro">
+          All shortcuts can be customized under <strong>Settings → Controls</strong>. Captain warns if a binding conflicts with Radar's reserved shortcuts (<code>Cmd/Ctrl+K</code>, <code>Ctrl+Shift+D</code>).
+        </p>
+
+        <div class="table-wrap">
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th data-i18n="shortcuts.col_action">Action</th>
+                <th data-i18n="shortcuts.col_default">Default</th>
+                <th data-i18n="shortcuts.col_desc">Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-i18n="shortcuts.palette_name">View palettes</td>
+                <td><span class="kbd-group"><kbd>Cmd/Ctrl</kbd><kbd>P</kbd></span></td>
+                <td data-i18n="shortcuts.palette_desc">Show or hide the horizontal five-slot palette</td>
+              </tr>
+              <tr>
+                <td data-i18n="shortcuts.slot_name">Palette slots</td>
+                <td><span class="kbd-group"><kbd>Alt</kbd><kbd>1–5</kbd></span></td>
+                <td data-i18n="shortcuts.slot_desc">Jump directly to slot 1–5 of the active palette</td>
+              </tr>
+              <tr>
+                <td data-i18n="shortcuts.settings_name">Captain settings</td>
+                <td><span class="kbd-group"><kbd>Cmd/Ctrl</kbd><kbd>,</kbd></span></td>
+                <td data-i18n="shortcuts.settings_desc">Open or close settings (language, tools, palettes, shortcuts)</td>
+              </tr>
+              <tr>
+                <td data-i18n="shortcuts.login_name">Teleport sign-in</td>
+                <td><span class="kbd-group"><kbd>Cmd/Ctrl</kbd><kbd>Shift</kbd><kbd>L</kbd></span></td>
+                <td data-i18n="shortcuts.login_desc">Start a new Teleport authentication session</td>
+              </tr>
+              <tr>
+                <td data-i18n="shortcuts.reconnect_name">Refresh cluster</td>
+                <td><span class="kbd-group"><kbd>Cmd/Ctrl</kbd><kbd>Shift</kbd><kbd>R</kbd></span></td>
+                <td data-i18n="shortcuts.reconnect_desc">Reload kubeconfig and reconnect the active context</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
     </main>
   </div>
 
