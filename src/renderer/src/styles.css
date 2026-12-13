@@ -1565,6 +1565,11 @@ body,
   border-color: #fed7aa;
   color: #c2410c;
 }
+.view-leaf-icon.view-cat-crd {
+  background: #fdf4ff;
+  border-color: #f0abfc;
+  color: #a21caf;
+}
 .view-leaf-copy {
   display: flex;
   flex-direction: column;
