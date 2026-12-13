@@ -41,7 +41,7 @@
   --font-mono:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-  --topbar-h: 62px;
+  --topbar-h: 68px;
   --progress-h: 44px;
 }
 
@@ -111,22 +111,36 @@ button:focus-visible {
   text-decoration: none;
 }
 
-/* ── Branded Nautical Top Bar (KEDA-inspired visual craft, Captain original pattern) ── */
+/* ── Branded Interactive Nautical Top Bar ── */
 
 .topbar {
   position: sticky;
   top: 0;
   z-index: 80;
   height: var(--topbar-h);
+  overflow: hidden;
   background:
-    url("assets/nautical-pattern.svg") center / cover no-repeat,
-    #0b161b;
+    radial-gradient(ellipse 60% 130% at 15% 50%, rgba(16, 185, 129, 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 120% at 85% 50%, rgba(14, 165, 233, 0.12) 0%, transparent 65%),
+    linear-gradient(100deg, #071217 0%, #0d2027 52%, #081720 100%);
   border-bottom: 2px solid transparent;
   border-image: linear-gradient(90deg, #059669 0%, #34d399 48%, #0ea5e9 100%) 1;
-  box-shadow: 0 4px 18px rgba(10, 22, 25, 0.22);
+  box-shadow: 0 4px 20px rgba(7, 18, 23, 0.28);
+}
+
+.nautical-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
 }
 
 .topbar-inner {
+  position: relative;
+  z-index: 1;
   max-width: 1180px;
   height: 100%;
   margin: 0 auto;
@@ -140,29 +154,7 @@ button:focus-visible {
 .topbar-left {
   display: flex;
   align-items: center;
-  gap: 12px;
   min-width: 0;
-}
-
-.sidebar-toggle-btn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.06);
-  color: #cbd5e1;
-  cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
-}
-
-.sidebar-toggle-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(52, 211, 153, 0.45);
-  color: #ffffff;
 }
 
 .brand-link {
@@ -180,81 +172,71 @@ button:focus-visible {
 
 .brand-logo {
   display: block;
-  height: 27px;
+  height: 28px;
   width: auto;
 }
 
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
 }
 
-.header-version-pill {
+/* Single Unified GitHub + Release Version + Stars Control */
+.repo-bar {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(7, 18, 23, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.repo-seg {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(16, 185, 129, 0.14);
-  border: 1px solid rgba(52, 211, 153, 0.32);
-  color: #6ee7b7;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background 0.14s ease, border-color 0.14s ease;
-}
-
-.header-version-pill:hover {
-  background: rgba(16, 185, 129, 0.24);
-  border-color: rgba(52, 211, 153, 0.55);
-  color: #a7f3d0;
-  text-decoration: none;
-}
-
-.version-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #34d399;
-}
-
-.github-stars-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
   padding: 5px 10px;
-  border-radius: 7px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #f8fafc;
   font-size: 12.5px;
   font-weight: 600;
+  color: #e2e8f0;
   text-decoration: none;
-  transition: background 0.14s ease, border-color 0.14s ease;
+  transition: background 0.14s ease, color 0.14s ease;
 }
 
-.github-stars-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.3);
+.repo-seg + .repo-seg {
+  border-left: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+.repo-seg:hover {
+  background: rgba(255, 255, 255, 0.11);
   color: #ffffff;
   text-decoration: none;
 }
 
-.stars-divider {
-  width: 1px;
-  height: 13px;
-  background: rgba(255, 255, 255, 0.18);
+.repo-seg-version {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #6ee7b7;
 }
 
-.stars-count-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+.repo-seg-version:hover {
+  background: rgba(16, 185, 129, 0.18);
+  color: #a7f3d0;
+}
+
+.repo-seg-stars {
   font-family: var(--font-mono);
   font-size: 11.5px;
   color: #fde68a;
+  gap: 4px;
+}
+
+.repo-seg-stars:hover {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fef3c7;
 }
 
 .lang-switch {
@@ -450,9 +432,16 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 8px 10px;
+  gap: 8px;
+  padding: 0 4px 10px 8px;
   margin-bottom: 10px;
   border-bottom: 1px solid var(--border);
+}
+
+.sidebar-head-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .sidebar-head-title {
@@ -465,10 +454,59 @@ button:focus-visible {
 
 .sidebar-rail-track {
   height: 3px;
-  width: 60px;
+  width: 48px;
   border-radius: 999px;
   background: var(--border);
   overflow: hidden;
+}
+
+.sidebar-collapse-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.sidebar-collapse-btn:hover {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.sidebar-expand-btn {
+  appearance: none;
+  display: none;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 18px;
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-muted);
+  color: var(--ink-body);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.sidebar-expand-btn:hover {
+  background: var(--emerald-soft);
+  border-color: var(--emerald-border);
+  color: var(--emerald-hover);
+}
+
+.docs-shell.is-sidebar-collapsed .sidebar-expand-btn {
+  display: inline-flex;
 }
 
 .sidebar-rail-fill {
@@ -610,36 +648,22 @@ button:focus-visible {
   border-top: 1px solid var(--border);
 }
 
-/* KEDA-inspired crisp document hero */
+/* Crisp document hero using the official Captain horizontal logo */
 .doc-hero-title-row {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 10px 12px;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
-.doc-title {
+.doc-hero-heading {
   margin: 0;
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  color: var(--ink);
+  line-height: 0;
 }
 
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  border-radius: 6px;
-  background: var(--emerald-soft);
-  border: 1px solid var(--emerald-border);
-  color: var(--emerald-hover);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
+.doc-hero-logo {
+  display: block;
+  height: 38px;
+  width: auto;
 }
 
 .doc-lead {
@@ -700,12 +724,6 @@ button:focus-visible {
   background: var(--surface-muted);
   border-color: #94a3b8;
   color: var(--ink);
-}
-
-.btn-outline.is-done {
-  background: var(--emerald-soft);
-  border-color: var(--emerald-border);
-  color: var(--emerald-hover);
 }
 
 /* Section Headings with Semantic Icon Badges & Copyable Anchor */
@@ -1441,24 +1459,32 @@ kbd {
 
 /* ── Branded Nautical Footer (Compact, KEDA-inspired contrast) ────── */
 
+/* ── Branded Interactive Nautical Footer ── */
+
 .site-footer {
+  position: relative;
+  overflow: hidden;
   margin-top: auto;
   background:
-    url("assets/nautical-pattern.svg") center / cover no-repeat,
-    #0b161b;
-  border-top: 1px solid rgba(52, 211, 153, 0.25);
+    radial-gradient(ellipse 55% 130% at 20% 50%, rgba(16, 185, 129, 0.14) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 130% at 80% 50%, rgba(14, 165, 233, 0.12) 0%, transparent 65%),
+    linear-gradient(100deg, #071217 0%, #0d2027 52%, #081720 100%);
+  border-top: 2px solid transparent;
+  border-image: linear-gradient(90deg, #059669 0%, #34d399 48%, #0ea5e9 100%) 1;
   color: #94a3b8;
 }
 
 .footer-inner {
+  position: relative;
+  z-index: 1;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 22px 22px;
+  padding: 36px 22px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 24px;
+  gap: 14px 24px;
   font-size: 13px;
 }
 
@@ -1469,16 +1495,38 @@ kbd {
   color: #cbd5e1;
 }
 
-.footer-emblem {
-  width: 24px;
-  height: 19px;
+.footer-logo-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.footer-logo-link:hover {
+  opacity: 0.9;
+  text-decoration: none;
+}
+
+.footer-logo {
+  display: block;
+  height: 22px;
+  width: auto;
+}
+
+.footer-sep {
+  color: rgba(148, 163, 184, 0.45);
+}
+
+.footer-license {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #94a3b8;
 }
 
 .footer-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 18px;
 }
 
 .footer-links a {
@@ -1493,7 +1541,7 @@ kbd {
 /* ── Responsive ───────────────────────────────────────────────────── */
 
 @media (max-width: 920px) {
-  .sidebar-toggle-btn {
+  .docs-shell.is-sidebar-collapsed .sidebar-expand-btn {
     display: none;
   }
 
@@ -1540,20 +1588,20 @@ kbd {
     height: 22px;
   }
 
-  .header-version-pill {
-    display: none;
+  .doc-hero-logo {
+    height: 30px;
   }
 
   .github-label {
     display: none;
   }
 
-  .mobile-drawer-inner {
-    grid-template-columns: 1fr;
+  .repo-seg {
+    padding: 5px 8px;
   }
 
-  .doc-title {
-    font-size: 26px;
+  .mobile-drawer-inner {
+    grid-template-columns: 1fr;
   }
 
   .palette-grid {
