@@ -1016,6 +1016,43 @@ const K8S_SHORT_ALIASES: Record<string, string> = {
   validatingadmissionpolicy: 'validatingadmissionpolicies',
   validatingadmissionpolicybinding: 'validatingadmissionpolicybindings'
 }
+const K8S_SINGULAR_INDEX: Record<string, string> = (() => {
+  const index: Record<string, string> = {}
+  for (const [plural, spec] of Object.entries(K8S_PLURAL_SPECS)) {
+    const singularKey = spec.singular.toLowerCase().replace(/\s+/g, '')
+    if (!index[singularKey]) {
+      index[singularKey] = plural
+    }
+    if (plural.endsWith('s') && !index[plural.slice(0, -1)]) {
+      index[plural.slice(0, -1)] = plural
+    }
+  }
+  return index
+})()
+
+function resolveResourceSpec(rawSlug: string, apiGroup?: string | null): K8sKindSpec | undefined {
+  const slug = (rawSlug || '').trim().toLowerCase()
+  if (!slug) return undefined
+  const group = (apiGroup || '').trim().toLowerCase()
+
+  const canonical =
+    K8S_PLURAL_SPECS[slug]
+      ? slug
+      : K8S_SHORT_ALIASES[slug] || K8S_SINGULAR_INDEX[slug] || slug
+
+  if (group) {
+    const groupKey = `${group}/${canonical}`
+    if (K8S_GROUP_RESOURCE_SPECS[groupKey]) {
+      return K8S_GROUP_RESOURCE_SPECS[groupKey]
+    }
+    const rawGroupKey = `${group}/${slug}`
+    if (K8S_GROUP_RESOURCE_SPECS[rawGroupKey]) {
+      return K8S_GROUP_RESOURCE_SPECS[rawGroupKey]
+    }
+  }
+
+  return K8S_PLURAL_SPECS[canonical]
+}
 function safeDecode(part: string): string {
   try {
     return decodeURIComponent(part)
