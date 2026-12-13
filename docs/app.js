@@ -37,12 +37,12 @@
       pillFill: "#ecfdf5",
       pillStroke: "#a7f3d0",
       pillTextColor: "#047857",
-      pillText: "200 OK · Live",
+      pillText: "200 OK · LIVE",
       authStroke: "#cbd5e1",
       authBoxFill: "#ffffff",
       authBoxStroke: "#cbd5e1",
       authTextColor: "#64748b",
-      authLabel: "tsh overlay idle (session active)",
+      authLabel: "tsh overlay idle · session active",
       i18nKey: "arch.desc_healthy"
     },
     expired: {
@@ -53,12 +53,12 @@
       pillFill: "#fef3c7",
       pillStroke: "#fcd34d",
       pillTextColor: "#92400e",
-      pillText: "401 Auth expired",
+      pillText: "401 AUTH EXPIRED",
       authStroke: "#6d28d9",
       authBoxFill: "#f5f3ff",
       authBoxStroke: "#6d28d9",
       authTextColor: "#5b21b6",
-      authLabel: "In-app tsh sign-in → auto-reconnect",
+      authLabel: "In-App tsh Login · FIDO2 / TOTP",
       i18nKey: "arch.desc_expired"
     },
     rbac: {
@@ -69,12 +69,12 @@
       pillFill: "#e0f2fe",
       pillStroke: "#7dd3fc",
       pillTextColor: "#0369a1",
-      pillText: "403 RBAC pass-through",
+      pillText: "403 RBAC PASS",
       authStroke: "#cbd5e1",
       authBoxFill: "#ffffff",
       authBoxStroke: "#cbd5e1",
       authTextColor: "#64748b",
-      authLabel: "No re-login — Radar shows RBAC error",
+      authLabel: "No re-login · Radar shows 403",
       i18nKey: "arch.desc_rbac"
     },
     offline: {
@@ -85,12 +85,12 @@
       pillFill: "#fef2f2",
       pillStroke: "#fecaca",
       pillTextColor: "#b91c1c",
-      pillText: "Cluster unreachable",
+      pillText: "OFFLINE STATE",
       authStroke: "#cbd5e1",
       authBoxFill: "#ffffff",
       authBoxStroke: "#cbd5e1",
       authTextColor: "#64748b",
-      authLabel: "Clean offline state — no login loop",
+      authLabel: "Clean offline · no login loop",
       i18nKey: "arch.desc_offline"
     }
   };
@@ -153,8 +153,10 @@
       if (dict[key] !== undefined) el.innerHTML = dict[key];
     });
 
-    document.querySelectorAll("[data-lang-btn]").forEach(function (btn) {
-      var active = btn.getAttribute("data-lang-btn") === lang;
+    ["en", "de"].forEach(function (code) {
+      var btn = document.getElementById("lang-" + code);
+      if (!btn) return;
+      var active = code === lang;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
@@ -351,7 +353,7 @@
     }
     var railFill = document.getElementById("sidebar-rail-fill");
     if (railFill) {
-      railFill.style.height = (fraction * 100).toFixed(1) + "%";
+      railFill.style.width = (fraction * 100).toFixed(1) + "%";
     }
 
     var sections = Array.prototype.slice.call(document.querySelectorAll("section[id]"));
@@ -375,15 +377,17 @@
 
   /* ── Install OS Tabs & Copy Helpers ──────────────────────────────── */
   function switchInstallTab(os) {
-    document.querySelectorAll(".install-tab").forEach(function (tab) {
-      var active = tab.getAttribute("data-os") === os;
-      tab.classList.toggle("is-active", active);
-      tab.setAttribute("aria-selected", active ? "true" : "false");
-    });
-    document.querySelectorAll(".install-panel").forEach(function (panel) {
-      var active = panel.getAttribute("data-os-panel") === os;
-      panel.classList.toggle("is-active", active);
-      panel.hidden = !active;
+    ["macos", "windows", "linux"].forEach(function (name) {
+      var active = name === os;
+      var btn = document.getElementById("tab-btn-" + name);
+      if (btn) {
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      }
+      var panel = document.getElementById("tab-panel-" + name);
+      if (panel) {
+        panel.hidden = !active;
+      }
     });
   }
 
@@ -411,10 +415,12 @@
     document.body.removeChild(ta);
   }
 
-  function copyCode(button) {
-    var block = button.closest(".code-block");
-    if (!block) return;
-    var code = block.querySelector("code");
+  function copyCode(button, targetId) {
+    var code = targetId ? document.getElementById(targetId) : null;
+    if (!code && button) {
+      var wrap = button.closest(".code-wrap") || button.closest(".code-block");
+      if (wrap) code = wrap.querySelector("code");
+    }
     if (!code) return;
 
     writeClipboard(code.textContent.trim(), function () {
@@ -513,7 +519,7 @@
   /* ── Interactive 5-Slot View Palette Demo ────────────────────────── */
   function clusterHelmSvg() {
     return (
-      '<svg class="mini-card-helm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0" aria-hidden="true">' +
       '<circle cx="12" cy="12" r="7"/>' +
       '<circle cx="12" cy="12" r="2.2"/>' +
       '<path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>' +
@@ -533,32 +539,35 @@
 
     var html = items
       .map(function (item, idx) {
-        var nsLabel = item.ns === "__all__" ? t("palettes.demo_all_ns") : item.ns;
-        var activeCls = idx === currentDemoSlot ? " is-active" : "";
+        var isAll = item.ns === "__all__";
+        var nsLabel = isAll ? t("palettes.demo_all_ns") : item.ns;
+        var selectedCls = idx === currentDemoSlot ? " is-selected" : "";
         return (
           '<button type="button" class="mini-card' +
-          activeCls +
+          selectedCls +
           '" onclick="selectDemoSlot(' +
           idx +
           ')" aria-pressed="' +
           (idx === currentDemoSlot ? "true" : "false") +
           '">' +
           '<div class="mini-card-top">' +
-          '<span class="mini-card-cluster">' +
+          '<span class="mini-cluster">' +
           clusterHelmSvg() +
           "<span>" +
           item.cluster +
           "</span></span>" +
-          '<span class="mini-card-slot">Alt+' +
+          '<span class="mini-slot">Alt+' +
           (idx + 1) +
           "</span>" +
           "</div>" +
-          '<div class="mini-card-ns">' +
+          '<div class="mini-ns' +
+          (isAll ? " is-all" : "") +
+          '">' +
           nsLabel +
           "</div>" +
-          '<div class="mini-card-view"><span class="mini-card-dot" style="background:' +
+          '<div class="mini-leaf"><span class="mini-leaf-dot" style="background:' +
           item.color +
-          '"></span><span>' +
+          '"></span><span class="mini-leaf-label">' +
           item.view +
           "</span></div>" +
           "</button>"
@@ -617,7 +626,7 @@
     currentArchScenario = scenario;
 
     document.querySelectorAll(".arch-pill").forEach(function (btn) {
-      var active = btn.getAttribute("data-arch") === scenario;
+      var active = btn.getAttribute("data-scenario") === scenario;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
