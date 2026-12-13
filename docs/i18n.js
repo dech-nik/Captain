@@ -128,7 +128,6 @@ window.CAPTAIN_TRANSLATIONS = {
     "license.external":
       "<code>tsh</code> and Radar are not included in Captain downloads. They run from your local installation, so Captain does not redistribute them.",
 
-    "footer.license": "0BSD License",
     "footer.contributing": "Contributing"
   },
   de: {
@@ -260,7 +259,6 @@ window.CAPTAIN_TRANSLATIONS = {
     "license.external":
       "<code>tsh</code> und Radar sind nicht im Download enthalten. Sie laufen aus deiner lokalen Installation, Captain gibt sie nicht weiter.",
 
-    "footer.license": "0BSD-Lizenz",
     "footer.contributing": "Mitwirken"
   }
 };

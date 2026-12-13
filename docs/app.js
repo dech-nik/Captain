@@ -10,6 +10,7 @@
   var currentDemoSlot = 0;
   var demoLocked = false;
   var activeSectionId = "overview";
+  var lockedSectionId = null;
 
   var DEMO_PALETTES = {
     prod: [
@@ -381,13 +382,17 @@
     var sections = Array.prototype.slice.call(document.querySelectorAll("section[id]"));
     if (!sections.length) return;
 
-    if (docHeight > 0 && scrollTop >= docHeight - 24) {
-      setActiveSection(sections[sections.length - 1].id);
+    if (lockedSectionId) {
+      setActiveSection(lockedSectionId);
       return;
     }
 
+    var bottomZone = Math.min(docHeight, Math.max(260, window.innerHeight * 0.7));
+    var remaining = Math.max(0, docHeight - scrollTop);
+    var bottomProgress = bottomZone > 0 ? Math.max(0, 1 - remaining / bottomZone) : 0;
+    var offset = 130 + bottomProgress * Math.max(0, window.innerHeight - 270);
+
     var current = sections[0].id;
-    var offset = 120;
     for (var i = 0; i < sections.length; i++) {
       var rect = sections[i].getBoundingClientRect();
       if (rect.top <= offset) {
@@ -473,233 +478,6 @@
       setTimeout(function () {
         link.classList.remove("is-copied");
       }, 1200);
-    });
-  }
-
-  /* ── 01 – Signal Field (Fixed Typographic Wave Canvas for Header & Footer) ── */
-  function initSignalField(canvas) {
-    var host = canvas.closest("header, footer") || canvas.parentElement;
-    var ctx = canvas.getContext("2d");
-    if (!host || !ctx) return;
-
-    var reducedMotion =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var width = 0;
-    var height = 0;
-    var dpr = 1;
-    var visible = true;
-    var rafId = 0;
-
-    var pointerActive = false;
-    var hoverAlpha = 0;
-    var targetX = 0;
-    var targetY = 0;
-    var smoothX = 0;
-    var smoothY = 0;
-
-    var pulses = [];
-    var cells = [];
-
-    // Fixed editorial typographic glyph palette — never moves, only brightness & subtle tint vary
-    var GLYPHS = ["·", "·", "·", ":", "·", "–", "·", "+", "·", "·", "·", "×"];
-    var CELL_X = 16;
-    var CELL_Y = 16;
-
-    function buildGrid() {
-      cells = [];
-      var cols = Math.ceil(width / CELL_X) + 1;
-      var rows = Math.ceil(height / CELL_Y) + 1;
-      var offsetX = (width - (cols - 1) * CELL_X) * 0.5;
-      var offsetY = (height - (rows - 1) * CELL_Y) * 0.5;
-
-      for (var r = 0; r < rows; r++) {
-        for (var c = 0; c < cols; c++) {
-          var idx = (c * 5 + r * 7 + ((c * r) % 3)) % GLYPHS.length;
-          cells.push({
-            x: offsetX + c * CELL_X,
-            y: offsetY + r * CELL_Y,
-            glyph: GLYPHS[idx],
-            weight: GLYPHS[idx] === "+" || GLYPHS[idx] === "×" ? 1.05 : 1.0
-          });
-        }
-      }
-    }
-
-    function resize() {
-      var rect = host.getBoundingClientRect();
-      width = Math.max(1, Math.round(rect.width));
-      height = Math.max(1, Math.round(rect.height));
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (!pointerActive) {
-        smoothX = targetX = width * 0.5;
-        smoothY = targetY = height * 0.5;
-      }
-      buildGrid();
-      draw(performance.now());
-    }
-
-    function spawnPulse(x, y, now) {
-      pulses.push({ x: x, y: y, born: now });
-      if (pulses.length > 3) pulses.shift();
-    }
-
-    function draw(now) {
-      var tSec = now * 0.001;
-      ctx.clearRect(0, 0, width, height);
-
-      // Smooth pointer tracking (shapes the signal, never moves symbols)
-      var targetAlpha = pointerActive ? 1 : 0;
-      hoverAlpha += (targetAlpha - hoverAlpha) * (pointerActive ? 0.12 : 0.055);
-      smoothX += (targetX - smoothX) * 0.14;
-      smoothY += (targetY - smoothY) * 0.14;
-
-      // Prune completed brightness pulses
-      for (var p = pulses.length - 1; p >= 0; p--) {
-        if (now - pulses[p].born > 1400) {
-          pulses.splice(p, 1);
-        }
-      }
-
-      ctx.font = '500 10.5px ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace';
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      var invTwoSigmaSq = 1 / (2 * 112 * 112);
-
-      for (var i = 0; i < cells.length; i++) {
-        var cell = cells[i];
-        var x = cell.x;
-        var y = cell.y;
-
-        // Ambient abstract propagating signal wave across fixed symbols
-        var carrier = Math.sin(x * 0.017 - tSec * 0.9 + Math.sin(y * 0.055 + tSec * 0.28) * 0.85);
-        var harmonic = Math.sin(x * 0.0075 + y * 0.035 - tSec * 0.42);
-        var rawAmbient = 0.5 + 0.34 * carrier + 0.16 * harmonic;
-        var ambient = Math.pow(Math.max(0, rawAmbient), 2.15) * 0.23;
-
-        // Cursor influence: modulates ONLY local signal intensity and wavefront shape
-        var mouseBoost = 0;
-        var colorPhase = harmonic * 0.5 + 0.5;
-        if (hoverAlpha > 0.006) {
-          var dx = x - smoothX;
-          var dy = (y - smoothY) * 1.45; // gentle horizontal lens matching banner aspect
-          var distSq = dx * dx + dy * dy;
-          if (distSq < 95000) {
-            var envelope = Math.exp(-distSq * invTwoSigmaSq) * hoverAlpha;
-            var dist = Math.sqrt(distSq);
-            // Sculpt the wave shape softly around the cursor
-            var shapedWave = 0.58 + 0.42 * Math.sin(dist * 0.052 - tSec * 2.15 + carrier * 0.9);
-            mouseBoost = envelope * shapedWave * 0.54;
-            colorPhase = Math.min(1, Math.max(0, 0.5 + 0.5 * Math.cos(dist * 0.032 - tSec * 1.3)));
-          }
-        }
-
-        // Click-triggered brightness-only travelling wave pulse
-        var pulseBoost = 0;
-        for (var k = 0; k < pulses.length; k++) {
-          var age = (now - pulses[k].born) * 0.001;
-          var waveFront = age * 230;
-          var pd = Math.hypot(x - pulses[k].x, (y - pulses[k].y) * 1.35);
-          var band = Math.abs(pd - waveFront);
-          if (band < 46) {
-            var decay = Math.max(0, 1 - age / 1.4);
-            var crest = Math.cos((band / 46) * (Math.PI * 0.5));
-            pulseBoost += crest * crest * decay * 0.38;
-          }
-        }
-
-        var alpha = Math.min(0.82, (0.048 + ambient + mouseBoost + pulseBoost) * cell.weight);
-
-        // Very, very subtle color dynamics: cool neutral slate at rest, whisper of emerald/sky at signal peaks
-        var tint = Math.max(0, Math.min(1, (alpha - 0.18) / 0.52)) * 0.52;
-        var targetR = colorPhase > 0.5 ? 52 : 56;
-        var targetG = colorPhase > 0.5 ? 211 : 189;
-        var targetB = colorPhase > 0.5 ? 153 : 248;
-
-        var rCol = Math.round(196 + (targetR - 196) * tint);
-        var gCol = Math.round(204 + (targetG - 204) * tint);
-        var bCol = Math.round(212 + (targetB - 212) * tint);
-
-        ctx.fillStyle = "rgba(" + rCol + "," + gCol + "," + bCol + "," + alpha.toFixed(3) + ")";
-        ctx.fillText(cell.glyph, x, y);
-      }
-    }
-
-    function loop(now) {
-      if (!visible) {
-        rafId = 0;
-        return;
-      }
-      draw(now);
-      if (!reducedMotion) {
-        rafId = window.requestAnimationFrame(loop);
-      } else {
-        rafId = 0;
-      }
-    }
-
-    function start() {
-      if (rafId || !visible) return;
-      if (reducedMotion) {
-        draw(performance.now());
-      } else {
-        rafId = window.requestAnimationFrame(loop);
-      }
-    }
-
-    host.addEventListener("pointermove", function (e) {
-      var rect = host.getBoundingClientRect();
-      var nx = e.clientX - rect.left;
-      var ny = e.clientY - rect.top;
-      if (!pointerActive) {
-        smoothX = nx;
-        smoothY = ny;
-      }
-      targetX = nx;
-      targetY = ny;
-      pointerActive = true;
-      if (reducedMotion) draw(performance.now());
-    });
-
-    host.addEventListener("pointerleave", function () {
-      pointerActive = false;
-      if (reducedMotion) draw(performance.now());
-    });
-
-    host.addEventListener("pointerdown", function (e) {
-      if (reducedMotion) return;
-      var rect = host.getBoundingClientRect();
-      spawnPulse(e.clientX - rect.left, e.clientY - rect.top, performance.now());
-    });
-
-    if (window.ResizeObserver) {
-      var ro = new ResizeObserver(resize);
-      ro.observe(host);
-    } else {
-      window.addEventListener("resize", resize);
-    }
-
-    if (window.IntersectionObserver) {
-      var io = new IntersectionObserver(
-        function (entries) {
-          visible = entries[0] ? entries[0].isIntersecting : true;
-          if (visible) start();
-        },
-        { threshold: 0.01 }
-      );
-      io.observe(host);
-    }
-
-    resize();
-    start();
-  }
-
-  function initSignalFields() {
-    document.querySelectorAll("[data-signal-canvas]").forEach(function (canvas) {
-      initSignalField(canvas);
     });
   }
 
@@ -893,7 +671,37 @@
     switchInstallTab(detectOS());
     updateScrollProgress();
     loadGitHubStats();
-    initSignalFields();
+
+    document.querySelectorAll('.toc-link[href^="#"]').forEach(function (link) {
+      link.addEventListener("click", function () {
+        var id = (link.getAttribute("href") || "").slice(1);
+        if (!id) return;
+        lockedSectionId = id;
+        setActiveSection(id);
+      });
+    });
+
+    function clearScrollLock() {
+      if (lockedSectionId) {
+        lockedSectionId = null;
+      }
+    }
+
+    window.addEventListener("wheel", clearScrollLock, { passive: true });
+    window.addEventListener("touchmove", clearScrollLock, { passive: true });
+    window.addEventListener("keydown", function (e) {
+      if (
+        e.key === "ArrowDown" ||
+        e.key === "ArrowUp" ||
+        e.key === "PageDown" ||
+        e.key === "PageUp" ||
+        e.key === "Home" ||
+        e.key === "End" ||
+        e.key === " "
+      ) {
+        clearScrollLock();
+      }
+    });
 
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", function () {
