@@ -1499,7 +1499,8 @@ body,
   justify-content: center;
 }
 
-.view-leaf-icon.view-cat-overview {
+.view-leaf-icon.view-cat-overview,
+.view-leaf-icon.view-cat-checks {
   background: #ecfdf5;
   border-color: #a7f3d0;
   color: #059669;
