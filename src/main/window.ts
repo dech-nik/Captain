@@ -1,7 +1,7 @@
 import { BaseWindow, Event as ElectronEvent, Input, shell, WebContentsView } from 'electron'
 import { EventEmitter } from 'node:events'
 import { join } from 'node:path'
-import { normalizeRadarRoutePath } from '@shared/radar-route'
+import { needsHardReloadForNavigation, normalizeRadarRoutePath } from '@shared/radar-route'
 
 const RADAR_BASE_TRANSITION_CSS = 'html { transition: filter 130ms cubic-bezier(0.16, 1, 0.3, 1); }'
 const RADAR_BLUR_ACTIVE_CSS =
@@ -267,13 +267,26 @@ export class WindowComposer extends EventEmitter {
 
   /**
    * Navigates Radar's BrowserRouter cleanly in-place without reloading the WebContentsView
-   * or tearing down active SSE streams.
+   * or tearing down active SSE streams whenever possible, and falls back to a clean `loadURL`
+   * when crossing clusters or switching mount-only Radar URL parameters (such as topology mode
+   * or resource table filters) so saved views always restore their exact target state.
    */
-  public async navigateRadarToPath(routePath: string): Promise<void> {
+  public async navigateRadarToPath(
+    routePath: string,
+    options?: { forceReload?: boolean }
+  ): Promise<void> {
     if (!this.loadedRadarUrl || this.radarView.webContents.isDestroyed()) return
     const normalized = normalizeRadarRoutePath(routePath)
     const current = this.getCurrentRadarLocation()
-    if (current.routePath === normalized) return
+    const forceReload = Boolean(options?.forceReload)
+
+    if (!forceReload && current.routePath === normalized) return
+
+    if (forceReload || needsHardReloadForNavigation(current.routePath, normalized)) {
+      const targetUrl = new URL(normalized, this.loadedRadarUrl).toString()
+      await this.radarView.webContents.loadURL(targetUrl)
+      return
+    }
 
     const script = `(function() {
       const target = ${JSON.stringify(normalized)};
