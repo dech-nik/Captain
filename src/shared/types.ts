@@ -145,6 +145,7 @@ export type ViewResourceCategory =
   | 'timeline'
   | 'traffic'
   | 'cost'
+  | 'capacity'
   | 'checks'
   | 'crd'
 
