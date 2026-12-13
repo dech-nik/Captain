@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-13
+
+### Added
+
+- English is the default language. Settings can switch Captain’s own interface between English and German. Radar’s embedded interface is unchanged.
+
 ## [1.1.0] - 2026-11-13
 
 ### Added
@@ -24,5 +30,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Cross-platform packages: macOS (`.dmg`, `.zip`), Windows (NSIS installer), and Linux (`.AppImage`, `.deb`).
 - Release pipeline that builds and publishes all platform packages on a `v*` tag push.
 
+[1.2.0]: https://github.com/dech-nik/Captain/releases/tag/v1.2.0
 [1.1.0]: https://github.com/dech-nik/Captain/releases/tag/v1.1.0
 [1.0.0]: https://github.com/dech-nik/Captain/releases/tag/v1.0.0
