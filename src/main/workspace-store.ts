@@ -59,6 +59,34 @@ function sanitizeViewRef(raw: unknown): WorkspaceViewRef | null {
   )
   const parsed = parseRadarRoute(routePath)
 
+  // Upgrade previously-saved views that fell back to generic 'crd' or lacked cluster-scope metadata
+  // when older versions did not recognize the resource kind or Radar route yet.
+  const isUpgradedFromFallback = candidate.category === 'crd' && parsed.category !== 'crd'
+  const upgradedCategory =
+    !candidate.category || isUpgradedFromFallback ? parsed.category : candidate.category
+  const storedKind =
+    typeof candidate.kindName === 'string' && candidate.kindName.trim()
+      ? candidate.kindName.trim()
+      : ''
+  const upgradedKindName =
+    !storedKind || /^radar$/i.test(storedKind) || isUpgradedFromFallback
+      ? parsed.kindName
+      : storedKind
+  const upgradedClusterScoped =
+    typeof candidate.isClusterScoped === 'boolean'
+      ? candidate.isClusterScoped || parsed.isClusterScoped
+      : parsed.isClusterScoped
+  const storedNamespaces = Array.isArray(candidate.namespaces)
+    ? candidate.namespaces.filter(
+        (ns): ns is string => typeof ns === 'string' && ns.trim() !== ''
+      )
+    : null
+  const upgradedNamespaces = upgradedClusterScoped
+    ? []
+    : storedNamespaces && (storedNamespaces.length > 0 || !isUpgradedFromFallback)
+      ? storedNamespaces
+      : parsed.namespaces
+
   return {
     id: typeof candidate.id === 'string' && candidate.id ? candidate.id : randomUUID(),
     context: candidate.context,
@@ -68,24 +96,14 @@ function sanitizeViewRef(raw: unknown): WorkspaceViewRef | null {
         : candidate.context,
     isTeleport: Boolean(candidate.isTeleport),
     routePath,
-    category: candidate.category || parsed.category,
-    kindName:
-      typeof candidate.kindName === 'string' && candidate.kindName.trim()
-        ? candidate.kindName.trim()
-        : parsed.kindName,
+    category: upgradedCategory,
+    kindName: upgradedKindName,
     targetName:
       typeof candidate.targetName === 'string' && candidate.targetName.trim()
         ? candidate.targetName.trim()
         : parsed.targetName,
-    namespaces: Array.isArray(candidate.namespaces)
-      ? candidate.namespaces.filter(
-          (ns): ns is string => typeof ns === 'string' && ns.trim() !== ''
-        )
-      : parsed.namespaces,
-    isClusterScoped:
-      typeof candidate.isClusterScoped === 'boolean'
-        ? candidate.isClusterScoped
-        : parsed.isClusterScoped,
+    namespaces: upgradedNamespaces,
+    isClusterScoped: upgradedClusterScoped,
     customTitle:
       typeof candidate.customTitle === 'string' && candidate.customTitle.trim()
         ? candidate.customTitle.trim()
