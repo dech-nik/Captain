@@ -203,6 +203,45 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
     singular: 'NetworkPolicy',
     pluralLabel: 'NetworkPolicies'
   },
+  globalnetworkpolicies: {
+    category: 'network',
+    singular: 'GlobalNetworkPolicy',
+    pluralLabel: 'GlobalNetworkPolicies',
+    clusterScoped: true
+  },
+  stagednetworkpolicies: {
+    category: 'network',
+    singular: 'StagedNetworkPolicy',
+    pluralLabel: 'StagedNetworkPolicies'
+  },
+  stagedglobalnetworkpolicies: {
+    category: 'network',
+    singular: 'StagedGlobalNetworkPolicy',
+    pluralLabel: 'StagedGlobalNetworkPolicies',
+    clusterScoped: true
+  },
+  stagedkubernetesnetworkpolicies: {
+    category: 'network',
+    singular: 'StagedKubernetesNetworkPolicy',
+    pluralLabel: 'StagedKubernetesNetworkPolicies'
+  },
+  networksets: {
+    category: 'network',
+    singular: 'NetworkSet',
+    pluralLabel: 'NetworkSets'
+  },
+  globalnetworksets: {
+    category: 'network',
+    singular: 'GlobalNetworkSet',
+    pluralLabel: 'GlobalNetworkSets',
+    clusterScoped: true
+  },
+  ippools: {
+    category: 'network',
+    singular: 'IPPool',
+    pluralLabel: 'IPPools',
+    clusterScoped: true
+  },
   gateways: {
     category: 'network',
     singular: 'Gateway',
