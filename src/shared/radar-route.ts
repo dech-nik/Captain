@@ -1196,7 +1196,11 @@ function parseResourceQueryTarget(
 function humanizeResourcePlural(slug: string): string {
   const clean = slug.replace(/[^a-zA-Z0-9-]/g, '')
   if (!clean) return 'Ressourcen'
-  return clean.charAt(0).toUpperCase() + clean.slice(1)
+  return clean
+    .split('-')
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ')
 }
 
 /**
