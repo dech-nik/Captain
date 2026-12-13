@@ -143,4 +143,65 @@ describe('WorkspaceStore 5-slot palette persistence and locking', () => {
     expect(slots[0]?.kindName).toBe('Topologie')
     expect(slots[4]?.kindName).toBe('Helm Releases')
   })
+
+  it('upgrades previously persisted fallback crd slots when route metadata is now known', () => {
+    writeFileSync(
+      join(tempDir, 'captain-workspaces.json'),
+      JSON.stringify({
+        version: 2,
+        activePaletteId: 'p1',
+        palettes: [
+          {
+            id: 'p1',
+            name: 'Default',
+            locked: false,
+            slots: [
+              {
+                id: 's1',
+                context: 'prod-eu',
+                clusterLabel: 'prod-eu',
+                isTeleport: true,
+                routePath: '/resources/ingressclasses',
+                category: 'crd',
+                kindName: 'Radar',
+                namespaces: ['default'],
+                isClusterScoped: false,
+                createdAt: 1700000000000
+              },
+              {
+                id: 's2',
+                context: 'prod-eu',
+                clusterLabel: 'prod-eu',
+                isTeleport: true,
+                routePath: '/cnpg/clusters/db/main-pg',
+                category: 'crd',
+                kindName: 'Cnpg',
+                namespaces: [],
+                isClusterScoped: false,
+                createdAt: 1700000000000
+              },
+              null,
+              null,
+              null
+            ]
+          }
+        ]
+      }),
+      'utf8'
+    )
+
+    const store = new WorkspaceStore()
+    store.load(tempDir)
+    const slots = store.getActivePalette().slots
+
+    expect(slots[0]?.category).toBe('network')
+    expect(slots[0]?.kindName).toBe('IngressClasses')
+    expect(slots[0]?.isClusterScoped).toBe(true)
+    expect(slots[0]?.namespaces).toEqual([])
+
+    expect(slots[1]?.category).toBe('database')
+    expect(slots[1]?.kindName).toBe('PG Cluster')
+    expect(slots[1]?.targetName).toBe('main-pg')
+    expect(slots[1]?.namespaces).toEqual(['db'])
+  })
 })
