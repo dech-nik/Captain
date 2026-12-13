@@ -1605,11 +1605,12 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
       isClusterScoped: false
     }
   }
-  // Fallback for workspace extensions
+  // Fallback for unknown workspace extensions
+  const cleanPageTitle = sanitizePageTitle(pageTitle)
   return {
     routePath,
     category: 'crd',
-    kindName: humanizeResourcePlural(root),
+    kindName: cleanPageTitle || humanizeResourcePlural(root),
     namespaces: queryNamespaces,
     isClusterScoped: false
   }
