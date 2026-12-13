@@ -147,6 +147,7 @@ export type ViewResourceCategory =
   | 'cost'
   | 'capacity'
   | 'checks'
+  | 'database'
   | 'crd'
 
 export interface WorkspaceViewRef {
