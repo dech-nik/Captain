@@ -171,6 +171,23 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
     singular: 'Ingress',
     pluralLabel: 'Ingresses'
   },
+  ingressclasses: {
+    category: 'network',
+    singular: 'IngressClass',
+    pluralLabel: 'IngressClasses',
+    clusterScoped: true
+  },
+  ingressclassparams: {
+    category: 'network',
+    singular: 'IngressClassParams',
+    pluralLabel: 'IngressClassParams',
+    clusterScoped: true
+  },
+  targetgroupbindings: {
+    category: 'network',
+    singular: 'TargetGroupBinding',
+    pluralLabel: 'TargetGroupBindings'
+  },
   endpoints: {
     category: 'network',
     singular: 'Endpoints',
