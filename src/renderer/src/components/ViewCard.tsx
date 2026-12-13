@@ -1,4 +1,5 @@
 import React from 'react'
+import { localizeKindName } from '@shared/i18n'
 import { getViewPrimaryLabel } from '@shared/radar-route'
 import type { WorkspaceViewRef } from '@shared/types'
 import {
@@ -6,6 +7,7 @@ import {
   NamespaceCubeIcon,
   ResourceCategoryIcon
 } from './K8sIcons'
+import { useLocale, useT } from '../locale'
 
 export interface ViewCardProps {
   view: WorkspaceViewRef
@@ -22,7 +24,10 @@ export interface ViewCardProps {
   onPointerDown?: (e: React.PointerEvent<HTMLDivElement>) => void
 }
 
-function formatScopeNode(view: WorkspaceViewRef): { label: string; isScoped: boolean } {
+function formatScopeNode(
+  view: WorkspaceViewRef,
+  t: ReturnType<typeof useT>
+): { label: string; isScoped: boolean } {
   if (view.namespaces && view.namespaces.length > 0) {
     if (view.namespaces.length === 1) {
       return { label: view.namespaces[0], isScoped: true }
@@ -33,7 +38,7 @@ function formatScopeNode(view: WorkspaceViewRef): { label: string; isScoped: boo
     }
   }
   return {
-    label: view.isClusterScoped ? 'Clusterweit' : 'Alle Namespaces',
+    label: view.isClusterScoped ? t('scopeCluster') : t('scopeAllNamespaces'),
     isScoped: false
   }
 }
@@ -59,18 +64,21 @@ export const ViewCard: React.FC<ViewCardProps> = ({
   className = '',
   onPointerDown
 }) => {
-  const scope = formatScopeNode(view)
-  const primaryLabel = getViewPrimaryLabel(view)
+  const t = useT()
+  const locale = useLocale()
+  const scope = formatScopeNode(view, t)
+  const primaryLabel = getViewPrimaryLabel(view, locale)
+  const kindName = localizeKindName(view.kindName, locale)
 
   // Only show a kind eyebrow when focusing a specific named object (e.g. Deployment -> checkout-api)
   // or when the user set a custom title. List/surface views (Pods, Topologie, Helm Releases) state their name once.
   const kindEyebrow =
     view.customTitle?.trim()
       ? view.targetName
-        ? `${view.kindName} · ${view.targetName}`
-        : view.kindName
+        ? `${kindName} · ${view.targetName}`
+        : kindName
       : view.targetName
-        ? view.kindName
+        ? kindName
         : null
 
   const classes = [
@@ -121,7 +129,9 @@ export const ViewCard: React.FC<ViewCardProps> = ({
           <span className="view-cluster-badge">
             <ClusterHelmIcon size={13} />
           </span>
-          <span className="view-cluster-name">{view.clusterLabel || view.context}</span>
+          <span className="view-cluster-name">
+            {localizeKindName(view.clusterLabel || view.context, locale)}
+          </span>
 
           <div className="view-card-corner">
             {isActiveNow && <span className="view-live-dot" aria-hidden="true" />}

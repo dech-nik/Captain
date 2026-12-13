@@ -3,6 +3,7 @@ import { isSameWorkspaceDestination } from '@shared/radar-route'
 import { PALETTE_SLOT_COUNT, type WorkspaceOrganizerState, type WorkspacePalette, type WorkspaceViewRef } from '@shared/types'
 import { ChevronIcon, LockIcon, PlusIcon, TrashBinIcon } from './K8sIcons'
 import { ViewCard } from './ViewCard'
+import { useT } from '../locale'
 
 interface WorkspaceOverlayProps {
   workspace: WorkspaceOrganizerState
@@ -61,6 +62,7 @@ function resolveDropZoneAtPoint(
 }
 
 export const WorkspaceOverlay: React.FC<WorkspaceOverlayProps> = ({ workspace }) => {
+  const t = useT()
   const [renamingPalette, setRenamingPalette] = useState(false)
   const [paletteNameDraft, setPaletteNameDraft] = useState('')
   const [lockPulse, setLockPulse] = useState(false)
@@ -329,7 +331,7 @@ export const WorkspaceOverlay: React.FC<WorkspaceOverlayProps> = ({ workspace })
                   type="button"
                   className="palette-icon-btn"
                   onClick={() => cyclePalette(-1)}
-                  title="Vorherige Palette (←)"
+                  title={t('palettePrevious')}
                 >
                   <ChevronIcon direction="left" size={14} />
                 </button>
@@ -357,7 +359,7 @@ export const WorkspaceOverlay: React.FC<WorkspaceOverlayProps> = ({ workspace })
                   title={
                     activePalette.locked
                       ? activePalette.name
-                      : 'Klicken zum Umbenennen'
+                      : t('paletteClickRename')
                   }
                 >
                   <span>{activePalette.name}</span>
@@ -369,7 +371,7 @@ export const WorkspaceOverlay: React.FC<WorkspaceOverlayProps> = ({ workspace })
                   type="button"
                   className="palette-icon-btn"
                   onClick={() => cyclePalette(1)}
-                  title="Nächste Palette (→)"
+                  title={t('paletteNext')}
                 >
                   <ChevronIcon direction="right" size={14} />
                 </button>
@@ -379,7 +381,7 @@ export const WorkspaceOverlay: React.FC<WorkspaceOverlayProps> = ({ workspace })
                 type="button"
                 className="palette-icon-btn palette-add-btn"
                 onClick={() => void window.launcherApi.createPalette()}
-                title="Neue Palette erstellen"
+                title={t('paletteCreateTitle')}
               >
                 <PlusIcon size={13} />
               </button>
@@ -398,8 +400,8 @@ export const WorkspaceOverlay: React.FC<WorkspaceOverlayProps> = ({ workspace })
                     !activePalette.locked
                   )
                 }
-                title={activePalette.locked ? 'Palette entsperren' : 'Palette sperren'}
-                aria-label={activePalette.locked ? 'Palette entsperren' : 'Palette sperren'}
+                title={activePalette.locked ? t('paletteUnlock') : t('paletteLock')}
+                aria-label={activePalette.locked ? t('paletteUnlock') : t('paletteLock')}
               >
                 <LockIcon locked={activePalette.locked} size={14} />
               </button>
@@ -491,7 +493,7 @@ export const WorkspaceOverlay: React.FC<WorkspaceOverlayProps> = ({ workspace })
           className={`palette-bin-well ${trashActive ? 'is-active' : ''} ${
             isDraggingSlot && !activePalette.locked ? 'is-ready' : ''
           } ${activePalette.locked ? 'is-locked' : ''}`}
-          aria-label="Papierkorb"
+          aria-label={t('trash')}
         >
           <TrashBinIcon size={16} />
         </div>

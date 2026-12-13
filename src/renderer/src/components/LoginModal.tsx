@@ -1,69 +1,40 @@
 import React, { useEffect, useRef, useState } from 'react'
+import type { MessageKey } from '@shared/i18n'
 import type { LoginStep, LoginUiState, TeleportMfaMode } from '@shared/types'
 import { CaptainWordmark } from './BrandMark'
 import { EmbeddedTerminal } from './EmbeddedTerminal'
+import { useT } from '../locale'
 
 interface LoginModalProps {
   login: LoginUiState
 }
 
-function getTeleportHeading(step: LoginStep): { title: string; subtitle: string } {
+type Translate = (key: MessageKey) => string
+
+function getTeleportHeading(step: LoginStep, t: Translate): { title: string; subtitle: string } {
   switch (step) {
     case 'proxy_input':
-      return {
-        title: 'Mit Teleport verbinden',
-        subtitle: 'Geben Sie Ihre Teleport-Cluster-Adresse und Ihre Benutzeridentität an.'
-      }
+      return { title: t('loginConnectTitle'), subtitle: t('loginConnectSubtitle') }
     case 'username':
-      return {
-        title: 'Bei Teleport anmelden',
-        subtitle: 'Bestätigen Sie Ihren Teleport-Benutzernamen.'
-      }
+      return { title: t('loginSignInTitle'), subtitle: t('loginUsernameSubtitle') }
     case 'password':
-      return {
-        title: 'Bei Teleport anmelden',
-        subtitle: 'Geben Sie Ihr Passwort ein, um fortzufahren.'
-      }
+      return { title: t('loginSignInTitle'), subtitle: t('loginPasswordSubtitle') }
     case 'yubikey_pin':
-      return {
-        title: 'Hardware-Key entsperren',
-        subtitle: 'Geben Sie die PIN Ihres Sicherheitsschlüssels ein.'
-      }
+      return { title: t('loginPinTitle'), subtitle: t('loginPinSubtitle') }
     case 'yubikey_touch':
-      return {
-        title: 'Identität bestätigen',
-        subtitle: 'Berühren Sie Ihren registrierten Hardware-Sicherheitsschlüssel.'
-      }
+      return { title: t('loginTouchTitle'), subtitle: t('loginTouchSubtitle') }
     case 'mfa_touch_or_otp':
-      return {
-        title: 'Zwei-Faktor-Verifizierung',
-        subtitle: 'Bestätigen Sie die Anmeldung per Security-Key oder Authenticator-Code.'
-      }
+      return { title: t('loginMfaTitle'), subtitle: t('loginMfaOrOtpSubtitle') }
     case 'otp':
-      return {
-        title: 'Zwei-Faktor-Verifizierung',
-        subtitle: 'Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.'
-      }
+      return { title: t('loginMfaTitle'), subtitle: t('loginOtpSubtitle') }
     case 'syncing_kubeconfig':
-      return {
-        title: 'Cluster werden geladen',
-        subtitle: 'Verfügbare Kubernetes-Kontexte werden aus Teleport synchronisiert…'
-      }
+      return { title: t('loginSyncTitle'), subtitle: t('loginSyncSubtitle') }
     case 'success':
-      return {
-        title: 'Erfolgreich angemeldet',
-        subtitle: 'Ihre Teleport-Sitzung ist aktiv.'
-      }
+      return { title: t('loginSuccessTitle'), subtitle: t('loginSuccessSubtitle') }
     case 'error':
-      return {
-        title: 'Anmeldung nicht möglich',
-        subtitle: 'Prüfen Sie Ihre Zugangsdaten oder passen Sie die Teleport-Identität an.'
-      }
+      return { title: t('loginErrorTitle'), subtitle: t('loginErrorSubtitle') }
     default:
-      return {
-        title: 'Verbindung zu Teleport',
-        subtitle: 'Sichere Authentifizierungssitzung wird vorbereitet…'
-      }
+      return { title: t('loginPrepareTitle'), subtitle: t('loginPrepareSubtitle') }
   }
 }
 
@@ -82,20 +53,21 @@ function formatHostDisplay(proxyAddr?: string): string | undefined {
   return proxyAddr.replace(/:443$/, '')
 }
 
-function mfaLabel(mode: TeleportMfaMode): string {
+function mfaLabel(mode: TeleportMfaMode, t: Translate): string {
   switch (mode) {
     case 'cross-platform':
-      return 'Hardware-Key (FIDO2)'
+      return t('mfaHardware')
     case 'platform':
-      return 'Passkey / Touch ID'
+      return t('mfaPasskey')
     case 'otp':
-      return 'Authenticator (TOTP)'
+      return t('mfaTotpShort')
     default:
-      return 'Automatisch'
+      return t('mfaAutomatic')
   }
 }
 
 export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
+  const t = useT()
   const [inputValue, setInputValue] = useState('')
   const [showSecret, setShowSecret] = useState(false)
   const [proxyInput, setProxyInput] = useState(login.teleport.proxyAddr || '')
@@ -108,7 +80,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
   const proxyInputRef = useRef<HTMLInputElement | null>(null)
 
   const showTerminal = terminalOpen || login.forceTerminalOpen
-  const heading = getTeleportHeading(login.step)
+  const heading = getTeleportHeading(login.step, t)
 
   const needsTextInput =
     login.step === 'password' ||
@@ -192,16 +164,16 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
   const getFieldLabel = (): string => {
     switch (login.step) {
       case 'password':
-        return 'Passwort'
+        return t('fieldPassword')
       case 'yubikey_pin':
-        return 'Security-Key PIN'
+        return t('fieldPin')
       case 'mfa_touch_or_otp':
       case 'otp':
-        return 'Authenticator-Code (TOTP)'
+        return t('fieldOtp')
       case 'username':
-        return 'Benutzername'
+        return t('fieldUsername')
       default:
-        return login.promptText || 'Eingabe'
+        return login.promptText || t('fieldInput')
     }
   }
 
@@ -209,14 +181,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
     switch (login.step) {
       case 'password':
       case 'username':
-        return 'Weiter zur Anmeldung'
+        return t('continueSignIn')
       case 'otp':
       case 'mfa_touch_or_otp':
-        return 'Code bestätigen'
+        return t('confirmCode')
       case 'yubikey_pin':
-        return 'PIN bestätigen'
+        return t('confirmPin')
       default:
-        return 'Fortfahren'
+        return t('continue')
     }
   }
 
@@ -239,7 +211,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
                 type="button"
                 className={`btn-ghost-icon ${showTerminal ? 'is-open' : ''}`}
                 onClick={() => setTerminalOpen((prev) => !prev)}
-                title="Interaktive tsh-Konsole ein-/ausblenden"
+                title={t('toggleConsole')}
               >
                 <svg
                   width="13"
@@ -254,14 +226,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
                   <polyline points="4 17 10 11 4 5" />
                   <line x1="12" y1="19" x2="20" y2="19" />
                 </svg>
-                <span>Konsole</span>
+                <span>{t('console')}</span>
               </button>
             )}
             <button
               type="button"
               className="btn-ghost-icon"
               onClick={() => window.launcherApi.openSettings()}
-              title="Captain Einstellungen öffnen"
+              title={t('openSettingsTitle')}
             >
               <svg
                 width="13"
@@ -276,7 +248,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
                 <circle cx="12" cy="12" r="3" />
                 <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
               </svg>
-              <span>Einstellungen</span>
+              <span>{t('settingsTitle')}</span>
             </button>
           </div>
         </div>
@@ -310,14 +282,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
                   </div>
                   <div className="identity-meta">
                     <span className="identity-user">
-                      {login.teleport.username || 'Lokaler System-Benutzer'}
+                      {login.teleport.username || t('localOsUser')}
                     </span>
                     <span className="identity-sub">
-                      <span>{login.teleport.proxyAddr || 'Teleport-Gateway'}</span>
+                      <span>{login.teleport.proxyAddr || t('teleportGateway')}</span>
                       {login.mfaMode !== 'auto' && (
                         <>
                           <span>·</span>
-                          <span>{mfaLabel(login.mfaMode)}</span>
+                          <span>{mfaLabel(login.mfaMode, t)}</span>
                         </>
                       )}
                     </span>
@@ -329,14 +301,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
                   className="identity-edit-btn"
                   onClick={() => setEditingIdentity((prev) => !prev)}
                 >
-                  {editingIdentity ? 'Schließen' : 'Konto ändern'}
+                  {editingIdentity ? t('close') : t('changeAccount')}
                 </button>
               </div>
 
               {editingIdentity && (
                 <form className="identity-editor-panel form-stack" onSubmit={handleApplyIdentitySwitch}>
                   <div className="field-block">
-                    <label className="field-label">Teleport-Benutzername</label>
+                    <label className="field-label">{t('teleportUsername')}</label>
                     <div className="input-well">
                       <input
                         type="text"
@@ -351,7 +323,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
                   </div>
 
                   <div className="field-block">
-                    <label className="field-label">Teleport Proxy-Server</label>
+                    <label className="field-label">{t('teleportProxyServer')}</label>
                     <div className="input-well">
                       <input
                         type="text"
@@ -365,23 +337,23 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
                   </div>
 
                   <div className="field-block">
-                    <label className="field-label">Zwei-Faktor-Methode</label>
+                    <label className="field-label">{t('mfaMethod')}</label>
                     <div className="input-well">
                       <select
                         className="well-select"
                         value={mfaMode}
                         onChange={(e) => setMfaMode(e.target.value as TeleportMfaMode)}
                       >
-                        <option value="auto">Automatisch (Vom Server vorgeschlagen)</option>
-                        <option value="cross-platform">Hardware-Sicherheitsschlüssel (YubiKey / FIDO2)</option>
-                        <option value="platform">Geräte-Passkey / Touch ID</option>
-                        <option value="otp">Authenticator-App (TOTP Einmalcode)</option>
+                        <option value="auto">{t('mfaAutoSuggested')}</option>
+                        <option value="cross-platform">{t('mfaCrossPlatform')}</option>
+                        <option value="platform">{t('mfaDevicePasskey')}</option>
+                        <option value="otp">{t('mfaOtp')}</option>
                       </select>
                     </div>
                   </div>
 
                   <button type="submit" className="btn btn-primary btn-block" disabled={!proxyInput.trim()}>
-                    Mit dieser Identität neu verbinden
+                    {t('reconnectWithIdentity')}
                   </button>
                 </form>
               )}
@@ -412,7 +384,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
           {login.step === 'proxy_input' && (
             <form id="proxy-setup-form" className="form-stack" onSubmit={handleProxySubmit}>
               <div className="field-block">
-                <label className="field-label">Teleport-Cluster / Proxy-Adresse</label>
+                <label className="field-label">{t('proxyAddress')}</label>
                 <div className="input-well">
                   <span className="input-leading-icon">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -436,8 +408,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
 
               <div className="field-block">
                 <div className="field-label-row">
-                  <label className="field-label">Benutzername</label>
-                  <span className="field-hint">Wird für künftige Sitzungen gemerkt</span>
+                  <label className="field-label">{t('fieldUsername')}</label>
+                  <span className="field-hint">{t('rememberedHint')}</span>
                 </div>
                 <div className="input-well">
                   <span className="input-leading-icon">
@@ -459,23 +431,23 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
               </div>
 
               <div className="field-block">
-                <label className="field-label">Bevorzugter 2. Faktor</label>
+                <label className="field-label">{t('preferredSecondFactor')}</label>
                 <div className="input-well">
                   <select
                     className="well-select"
                     value={mfaMode}
                     onChange={(e) => setMfaMode(e.target.value as TeleportMfaMode)}
                   >
-                    <option value="auto">Automatisch</option>
-                    <option value="cross-platform">Hardware-Key (YubiKey / FIDO2)</option>
-                    <option value="platform">Passkey / Touch ID</option>
-                    <option value="otp">Authenticator-App (TOTP)</option>
+                    <option value="auto">{t('mfaAutomatic')}</option>
+                    <option value="cross-platform">{t('mfaHardwareShort')}</option>
+                    <option value="platform">{t('mfaPasskey')}</option>
+                    <option value="otp">{t('mfaTotpShort')}</option>
                   </select>
                 </div>
               </div>
 
               <button type="submit" className="btn btn-primary btn-block" disabled={!proxyInput.trim()}>
-                <span>Weiter zu Teleport</span>
+                <span>{t('continueToTeleport')}</span>
                 <span className="kbd-hint">↵</span>
               </button>
             </form>
@@ -501,16 +473,16 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
                 </svg>
               </div>
               <div className="hardware-key-copy">
-                <span className="hardware-key-title">Security-Key jetzt berühren</span>
+                <span className="hardware-key-title">{t('touchSecurityKey')}</span>
                 <span className="hardware-key-sub">
-                  Berühren Sie den blinkenden Sensor Ihres YubiKeys oder FIDO2-Schlüssels.
+                  {t('loginTouchHint')}
                 </span>
               </div>
             </div>
           )}
 
           {!editingIdentity && login.step === 'mfa_touch_or_otp' && (
-            <div className="or-divider">oder mit Einmalcode anmelden</div>
+            <div className="or-divider">{t('orUseOtp')}</div>
           )}
 
           {/* Primary Teleport Password / PIN / OTP Form */}
@@ -563,14 +535,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
                     onChange={(e) => setInputValue(e.target.value)}
                     placeholder={
                       login.step === 'yubikey_pin'
-                        ? 'Security-Key PIN eingeben'
+                        ? t('enterPin')
                         : isOtpStep
                           ? '000000'
                           : login.step === 'username'
                             ? 'user@example.com'
                             : login.step === 'password'
-                              ? 'Passwort eingeben'
-                              : 'Antwort eingeben…'
+                              ? t('enterPassword')
+                              : t('enterAnswer')
                     }
                     autoComplete={
                       isOtpStep ? 'one-time-code' : login.step === 'password' ? 'current-password' : 'off'
@@ -583,7 +555,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
                       className="well-icon-btn"
                       onClick={() => setShowSecret((prev) => !prev)}
                       tabIndex={-1}
-                      title={showSecret ? 'Passwort verbergen' : 'Passwort anzeigen'}
+                      title={showSecret ? t('hidePassword') : t('showPassword')}
                     >
                       {showSecret ? (
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -642,7 +614,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
           {login.step === 'error' && (
             <div className="form-stack">
               <div className="field-block">
-                <label className="field-label">Teleport-Benutzername</label>
+                <label className="field-label">{t('teleportUsername')}</label>
                 <div className="input-well">
                   <input
                     type="text"
@@ -656,7 +628,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
               </div>
 
               <div className="field-block">
-                <label className="field-label">Teleport Proxy-Adresse</label>
+                <label className="field-label">{t('teleportProxyAddress')}</label>
                 <div className="input-well">
                   <input
                     type="text"
@@ -670,17 +642,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
               </div>
 
               <div className="field-block">
-                <label className="field-label">Zwei-Faktor-Methode</label>
+                <label className="field-label">{t('mfaMethod')}</label>
                 <div className="input-well">
                   <select
                     className="well-select"
                     value={mfaMode}
                     onChange={(e) => setMfaMode(e.target.value as TeleportMfaMode)}
                   >
-                    <option value="auto">Automatisch</option>
-                    <option value="cross-platform">Hardware-Key (YubiKey / FIDO2)</option>
-                    <option value="platform">Passkey / Touch ID</option>
-                    <option value="otp">Authenticator-App (TOTP)</option>
+                    <option value="auto">{t('mfaAutomatic')}</option>
+                    <option value="cross-platform">{t('mfaHardwareShort')}</option>
+                    <option value="platform">{t('mfaPasskey')}</option>
+                    <option value="otp">{t('mfaTotpShort')}</option>
                   </select>
                 </div>
               </div>
@@ -696,13 +668,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({ login }) => {
             className="btn btn-secondary"
             onClick={() => window.launcherApi.cancelAuth()}
           >
-            {login.step === 'proxy_input' ? 'Ohne Teleport fortfahren' : 'Abbrechen'}
+            {login.step === 'proxy_input' ? t('continueWithoutTeleport') : t('cancel')}
           </button>
 
           <div className="footer-right">
             {!login.active && login.step === 'error' && (
               <button type="button" className="btn btn-primary" onClick={handleRetry}>
-                <span>Erneut anmelden</span>
+                <span>{t('signInAgain')}</span>
                 <span className="kbd-hint">↵</span>
               </button>
             )}

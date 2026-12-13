@@ -1,3 +1,4 @@
+import { localizeKindName, type AppLocale } from './i18n'
 import type { ContextSummary, ViewResourceCategory, WorkspaceViewRef } from './types'
 
 export interface ParsedRadarRoute {
@@ -485,7 +486,7 @@ export function deriveClusterDisplayName(
   const summary = contexts.find((c) => c.name === contextName)
   if (!summary) {
     return {
-      clusterLabel: contextName || 'Kein Cluster',
+      clusterLabel: contextName || 'No cluster',
       isTeleport: false
     }
   }
@@ -527,14 +528,14 @@ export function buildWorkspaceViewRef(params: {
   }
 }
 
-export function getViewPrimaryLabel(view: WorkspaceViewRef): string {
+export function getViewPrimaryLabel(view: WorkspaceViewRef, locale: AppLocale = 'en'): string {
   if (view.customTitle && view.customTitle.trim()) {
     return view.customTitle.trim()
   }
   if (view.targetName) {
     return view.targetName
   }
-  return view.kindName
+  return localizeKindName(view.kindName, locale)
 }
 
 export function isSameWorkspaceDestination(

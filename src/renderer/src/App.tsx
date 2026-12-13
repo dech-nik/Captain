@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react'
+import { translate } from '@shared/i18n'
 import type { AppStatusState } from '@shared/types'
 import { CaptainIcon, CaptainWordmark } from './components/BrandMark'
 import { LoginModal } from './components/LoginModal'
 import { SettingsModal } from './components/SettingsModal'
 import { WorkspaceOverlay } from './components/WorkspaceOverlay'
+import { LocaleProvider } from './locale'
 
 export const App: React.FC = () => {
   const [state, setState] = useState<AppStatusState | null>(null)
@@ -21,6 +23,13 @@ export const App: React.FC = () => {
     return null
   }
 
+  const t = (
+    key: Parameters<typeof translate>[1],
+    vars?: Record<string, string | number>
+  ) => translate(state.preferences.locale, key, vars)
+
+  let screen: React.ReactNode = null
+
   if (state.settingsOpen || state.phase === 'missing_binaries') {
     return (
       <SettingsModal
@@ -31,14 +40,10 @@ export const App: React.FC = () => {
         canClose={state.phase !== 'missing_binaries'}
       />
     )
-  }
-
-  if (state.phase === 'auth_required' && state.login) {
-    return <LoginModal login={state.login} />
-  }
-
-  if (state.phase === 'starting') {
-    return (
+  } else if (state.phase === 'auth_required' && state.login) {
+    screen = <LoginModal login={state.login} />
+  } else if (state.phase === 'starting') {
+    screen = (
       <div className="overlay-backdrop overlay-backdrop-solid">
         <div className="dialog-shell">
           <div className="dialog-accent-bar" />
@@ -49,22 +54,18 @@ export const App: React.FC = () => {
             <CaptainIcon size={24} animated />
           </div>
           <div className="dialog-body">
-            <h2 className="section-title">Arbeitsbereich wird gestartet</h2>
-            <p className="section-desc">
-              Captain initialisiert das lokale Kubernetes-Gateway und verbindet Ihre Cluster-Umgebung.
-            </p>
+            <h2 className="section-title">{t('startingTitle')}</h2>
+            <p className="section-desc">{t('startingDesc')}</p>
             <div className="progress-stage">
               <div className="ring-spinner" />
-              <span className="progress-text">Lokale Dienste werden bereitgestellt…</span>
+              <span className="progress-text">{t('startingProgress')}</span>
             </div>
           </div>
         </div>
       </div>
     )
-  }
-
-  if (state.phase === 'fatal_error') {
-    return (
+  } else if (state.phase === 'fatal_error') {
+    screen = (
       <div className="overlay-backdrop overlay-backdrop-solid">
         <div className="dialog-shell">
           <div className="dialog-accent-bar" />
@@ -72,14 +73,12 @@ export const App: React.FC = () => {
             <div className="header-brand-row">
               <CaptainWordmark height={28} />
               <span className="header-divider" />
-              <span className="header-tag">Diagnose</span>
+              <span className="header-tag">{t('fatalTag')}</span>
             </div>
           </div>
           <div className="dialog-body">
-            <h2 className="section-title">Initialisierung fehlgeschlagen</h2>
-            <p className="section-desc">
-              Beim Starten des lokalen Kubernetes-Proxys oder der Cluster-Umgebung ist ein Fehler aufgetreten.
-            </p>
+            <h2 className="section-title">{t('fatalTitle')}</h2>
+            <p className="section-desc">{t('fatalDesc')}</p>
             {state.errorMessage && (
               <div className="callout-error">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -97,26 +96,24 @@ export const App: React.FC = () => {
               className="btn btn-secondary"
               onClick={() => window.launcherApi.openSettings()}
             >
-              Einstellungen…
+              {t('settingsEllipsis')}
             </button>
             <button
               type="button"
               className="btn btn-primary"
               onClick={() => window.launcherApi.restartBackend()}
             >
-              Erneut starten
+              {t('retryStart')}
             </button>
           </div>
         </div>
       </div>
     )
+  } else if (state.phase === 'ready' && state.workspace.overlayMode === 'palette') {
+    screen = <WorkspaceOverlay workspace={state.workspace} />
   }
 
-  if (state.phase === 'ready' && state.workspace.overlayMode === 'palette') {
-    return <WorkspaceOverlay workspace={state.workspace} />
-  }
-
-  return null
+  return <LocaleProvider locale={state.preferences.locale}>{screen}</LocaleProvider>
 }
 
 export default App

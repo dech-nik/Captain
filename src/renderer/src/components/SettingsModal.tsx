@@ -208,7 +208,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   ): string | null => {
     for (const meta of SHORTCUT_ACTIONS) {
       if (meta.id !== actionId && shortcuts[meta.id] === accel) {
-        return meta.label
+        return t(meta.label)
       }
     }
     return null
@@ -695,7 +695,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     {SHORTCUT_ACTIONS.map((action) => {
                       const currentAccel = shortcuts[action.id]
                       const isRecording = recordingAction === action.id
-                      const keycaps = formatShortcutKeycaps(currentAccel, isMac)
+                      const keycaps = formatShortcutKeycaps(currentAccel, isMac, locale)
                       const radarWarning = getRadarShortcutConflictWarning(currentAccel)
                       const duplicateWith = findDuplicateShortcutOwner(action.id, currentAccel)
                       const isCustom = currentAccel !== DEFAULT_SHORTCUT_BINDINGS[action.id]
@@ -704,8 +704,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         <div key={action.id} className="shortcut-row-wrap">
                           <div className="shortcut-row">
                             <div className="shortcut-copy">
-                              <span className="shortcut-label">{action.label}</span>
-                              <span className="shortcut-desc">{action.description}</span>
+                              <span className="shortcut-label">{t(action.label)}</span>
+                              <span className="shortcut-desc">{t(action.description)}</span>
                             </div>
 
                             <div className="shortcut-controls">
@@ -755,7 +755,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             <div className="shortcut-warning-note">
                               {duplicateWith
                                 ? t('shortcutConflict', { name: duplicateWith })
-                                : radarWarning}
+                                : radarWarning
+                                  ? t(radarWarning)
+                                  : null}
                             </div>
                           )}
                         </div>

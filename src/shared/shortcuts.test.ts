@@ -105,7 +105,8 @@ describe('Captain keyboard shortcut normalization & matching', () => {
   })
 
   it('formats platform keycaps and flags Radar shortcut collisions', () => {
-    expect(formatShortcutKeycaps('CommandOrControl+Shift+L', false)).toEqual([
+    expect(formatShortcutKeycaps('CommandOrControl+Shift+L', false)).toEqual(['Ctrl', 'Shift', 'L'])
+    expect(formatShortcutKeycaps('CommandOrControl+Shift+L', false, 'de')).toEqual([
       'Strg',
       'Umschalt',
       'L'

@@ -1,3 +1,4 @@
+import { translate, type AppLocale, type MessageKey } from './i18n'
 import { PALETTE_SLOT_COUNT, type ShortcutActionId, type ShortcutBindings } from './types'
 
 export const DEFAULT_SHORTCUT_BINDINGS: ShortcutBindings = {
@@ -9,37 +10,37 @@ export const DEFAULT_SHORTCUT_BINDINGS: ShortcutBindings = {
 
 export interface ShortcutActionMeta {
   id: ShortcutActionId
-  label: string
-  description: string
+  label: MessageKey
+  description: MessageKey
 }
 
 export const SHORTCUT_ACTIONS: ShortcutActionMeta[] = [
   {
     id: 'paletteMenu',
-    label: 'Ansichts-Paletten',
-    description: 'Blendet die horizontale Ansichts-Palette ein oder aus.'
+    label: 'shortcutPalette',
+    description: 'shortcutPaletteDesc'
   },
   {
     id: 'openSettings',
-    label: 'Captain Einstellungen',
-    description: 'Öffnet oder schließt die Einstellungen.'
+    label: 'shortcutSettings',
+    description: 'shortcutSettingsDesc'
   },
   {
     id: 'teleportLogin',
-    label: 'Teleport-Anmeldung',
-    description: 'Startet manuell eine neue Teleport-Authentifizierung.'
+    label: 'shortcutLogin',
+    description: 'shortcutLoginDesc'
   },
   {
     id: 'reconnectCluster',
-    label: 'Cluster-Verbindung erneuern',
-    description: 'Lädt die Kubeconfig neu und verbindet den aktuellen Kontext erneut.'
+    label: 'shortcutReconnect',
+    description: 'shortcutReconnectDesc'
   }
 ]
 
-const RADAR_RESERVED_SHORTCUTS: Record<string, string> = {
-  'CommandOrControl+K': 'Wird in Radar bereits für die globale Ressourcen-Suche genutzt.',
-  'Control+Shift+D': 'Wird in Radar für das Diagnose-Fenster genutzt.',
-  'CommandOrControl+Shift+D': 'Kann mit dem Radar-Diagnose-Kürzel kollidieren.'
+const RADAR_RESERVED_SHORTCUTS: Record<string, MessageKey> = {
+  'CommandOrControl+K': 'shortcutRadarSearch',
+  'Control+Shift+D': 'shortcutRadarDiag',
+  'CommandOrControl+Shift+D': 'shortcutRadarDiagCollision'
 }
 
 const MODIFIER_KEYS = new Set([
@@ -299,7 +300,8 @@ export function matchPaletteSlotInput(input: ElectronInputLike): number | null {
 
 export function formatShortcutKeycaps(
   accelerator: string,
-  isMac: boolean = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform)
+  isMac: boolean = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/i.test(navigator.platform),
+  locale: AppLocale = 'en'
 ): string[] {
   if (!accelerator) return []
   const parts = accelerator.split('+').map((p) => p.trim()).filter(Boolean)
@@ -307,19 +309,19 @@ export function formatShortcutKeycaps(
   return parts.map((part) => {
     switch (part) {
       case 'CommandOrControl':
-        return isMac ? '⌘' : 'Strg'
+        return isMac ? '⌘' : translate(locale, 'keyCtrl')
       case 'Alt':
         return isMac ? '⌥' : 'Alt'
       case 'Shift':
-        return isMac ? '⇧' : 'Umschalt'
+        return isMac ? '⇧' : translate(locale, 'keyShift')
       case 'Space':
-        return 'Leertaste'
+        return translate(locale, 'keySpace')
       default:
         return part
     }
   })
 }
 
-export function getRadarShortcutConflictWarning(accelerator: string): string | null {
+export function getRadarShortcutConflictWarning(accelerator: string): MessageKey | null {
   return RADAR_RESERVED_SHORTCUTS[accelerator] ?? null
 }
