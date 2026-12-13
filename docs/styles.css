@@ -41,7 +41,7 @@
   --font-mono:
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
-  --topbar-h: 72px;
+  --topbar-h: 64px;
   --progress-h: 44px;
 }
 
@@ -111,7 +111,7 @@ button:focus-visible {
   text-decoration: none;
 }
 
-/* ── Obsidian Signal-Field Top Bar ── */
+/* ── Pure Black Top Bar ── */
 
 .topbar {
   position: sticky;
@@ -120,26 +120,9 @@ button:focus-visible {
   height: var(--topbar-h);
   background: #080a0c;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 2px 16px rgba(0, 0, 0, 0.22);
-}
-
-.signal-bg {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.signal-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 .topbar-inner {
-  position: relative;
-  z-index: 1;
   max-width: 1180px;
   height: 100%;
   margin: 0 auto;
@@ -161,6 +144,7 @@ button:focus-visible {
   align-items: center;
   text-decoration: none;
   flex-shrink: 0;
+  transition: opacity 0.14s ease, transform 0.14s ease;
 }
 
 .brand-link:hover {
@@ -168,95 +152,81 @@ button:focus-visible {
   opacity: 0.9;
 }
 
-.brand-logo {
+.brand-emblem {
   display: block;
-  height: 35px;
+  height: 36px;
   width: auto;
 }
 
-/* Unified Minimal Utility Strip (Bare Icons + Integrated Language Dropdown) */
+/* Unified Coherent Utility Strip */
 .topbar-utils {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 4px;
 }
 
-.util-link {
+.util-item {
   appearance: none;
   border: none;
   background: transparent;
-  padding: 4px 2px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 7px;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 7px;
   color: #cbd5e1;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
   line-height: 1;
   cursor: pointer;
   text-decoration: none;
-  transition: color 0.14s ease, opacity 0.14s ease;
+  transition: background 0.14s ease, color 0.14s ease;
 }
 
-.util-link:hover {
+.util-item:hover {
+  background: rgba(255, 255, 255, 0.08);
   color: #ffffff;
   text-decoration: none;
 }
 
 .util-version {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
   color: #94a3b8;
-  letter-spacing: -0.01em;
 }
 
 .util-version:hover {
   color: #6ee7b7;
 }
 
-.util-stars {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  color: #cbd5e1;
+.util-star-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.util-stars svg {
+.util-star-group svg {
   color: #f59e0b;
-  transition: color 0.14s ease;
-}
-
-.util-stars:hover {
-  color: #ffffff;
-}
-
-.util-stars:hover svg {
-  color: #fbbf24;
 }
 
 .util-sep {
   width: 1px;
-  height: 15px;
+  height: 16px;
+  margin: 0 4px;
   background: rgba(255, 255, 255, 0.14);
 }
 
-/* Integrated Language Dropdown */
+/* Page-Coherent Language Dropdown */
 .lang-dropdown {
   position: relative;
 }
 
 .lang-trigger {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 600;
-  color: #cbd5e1;
   gap: 5px;
 }
 
-.lang-trigger:hover,
 .lang-dropdown.is-open .lang-trigger {
+  background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
 }
 
@@ -272,14 +242,16 @@ button:focus-visible {
 
 .lang-menu {
   position: absolute;
-  top: calc(100% + 10px);
+  top: calc(100% + 8px);
   right: 0;
-  min-width: 138px;
+  min-width: 140px;
   padding: 5px;
   border-radius: 10px;
-  background: #111418;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.06),
+    0 14px 32px -8px rgba(15, 23, 42, 0.18);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -307,7 +279,7 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #cbd5e1;
+  color: var(--ink-body);
   font-family: var(--font-sans);
   font-size: 13px;
   font-weight: 500;
@@ -317,20 +289,24 @@ button:focus-visible {
 }
 
 .lang-option:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
+  background: var(--surface-pill);
+  color: var(--ink);
 }
 
 .lang-option.is-active {
-  background: rgba(16, 185, 129, 0.14);
-  color: #6ee7b7;
+  background: var(--emerald-soft);
+  color: var(--emerald-hover);
   font-weight: 600;
 }
 
 .lang-option-code {
   font-family: var(--font-mono);
   font-size: 11px;
-  opacity: 0.72;
+  color: var(--ink-muted);
+}
+
+.lang-option.is-active .lang-option-code {
+  color: var(--emerald);
 }
 
 /* ── LibreChat-Inspired Interactive Progress Sub-bar (Mobile / Tablet) ── */
@@ -706,20 +682,22 @@ button:focus-visible {
   border-top: 1px solid var(--border);
 }
 
-/* Clean typographic overview hero (logo lives exclusively in the header) */
+/* Overview hero using the standalone geometric CAPTAIN wordmark */
 .doc-hero-title-row {
   display: flex;
-  align-items: baseline;
-  margin-bottom: 10px;
+  align-items: center;
+  margin-bottom: 14px;
 }
 
-.doc-title {
+.doc-hero-heading {
   margin: 0;
-  font-size: 34px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
-  color: var(--ink);
+  line-height: 0;
+}
+
+.doc-wordmark {
+  display: block;
+  height: 31px;
+  width: auto;
 }
 
 .doc-lead {
@@ -1509,11 +1487,9 @@ kbd {
 
 /* ── Branded Nautical Footer (Compact, KEDA-inspired contrast) ────── */
 
-/* ── Obsidian Signal-Field Footer ── */
+/* ── Minimal Black Footer ── */
 
 .site-footer {
-  position: relative;
-  overflow: hidden;
   margin-top: auto;
   background: #080a0c;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -1521,58 +1497,21 @@ kbd {
 }
 
 .footer-inner {
-  position: relative;
-  z-index: 1;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 40px 22px;
+  padding: 24px 22px;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px 24px;
+  justify-content: center;
   font-size: 13px;
-}
-
-.footer-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: #cbd5e1;
-}
-
-.footer-logo-link {
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
-}
-
-.footer-logo-link:hover {
-  opacity: 0.9;
-  text-decoration: none;
-}
-
-.footer-logo {
-  display: block;
-  height: 26px;
-  width: auto;
-}
-
-.footer-sep {
-  color: rgba(148, 163, 184, 0.45);
-}
-
-.footer-license {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: #94a3b8;
 }
 
 .footer-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
+  justify-content: center;
+  gap: 22px;
 }
 
 .footer-links a {
@@ -1630,16 +1569,17 @@ kbd {
     padding: 0 14px;
   }
 
-  .brand-logo {
-    height: 27px;
+  .brand-emblem {
+    height: 30px;
   }
 
-  .topbar-utils {
-    gap: 10px;
+  .util-item {
+    padding: 0 6px;
+    font-size: 12px;
   }
 
-  .doc-title {
-    font-size: 28px;
+  .doc-wordmark {
+    height: 25px;
   }
 
   .mobile-drawer-inner {
