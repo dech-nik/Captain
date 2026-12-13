@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { resolveLocale, translate, type AppLocale } from '@shared/i18n'
 import {
   acceleratorFromKeyboardEvent,
   DEFAULT_SHORTCUT_BINDINGS,
@@ -68,6 +69,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [enableSlotShortcuts, setEnableSlotShortcuts] = useState(
     preferences.enableSlotShortcuts
   )
+  const [locale, setLocale] = useState<AppLocale>(resolveLocale(preferences.locale))
+  const t = (key: Parameters<typeof translate>[1], vars?: Record<string, string | number>) =>
+    translate(locale, key, vars)
 
   const [recordingAction, setRecordingAction] = useState<ShortcutActionId | null>(null)
   const [newPaletteName, setNewPaletteName] = useState('')
@@ -77,6 +81,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const [saving, setSaving] = useState(false)
   const [restarting, setRestarting] = useState(false)
   const [identityCleared, setIdentityCleared] = useState(false)
+
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
 
   useEffect(() => {
     void window.launcherApi.setShortcutCaptureActive(recordingAction !== null)
@@ -129,13 +137,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const handleBrowseRadar = async (): Promise<void> => {
     const picked = await window.launcherApi.pickBinaryFile(
-      'Kubernetes-Backend Binary auswählen'
+      t('pickRadar')
     )
     if (picked) setRadarPath(picked)
   }
 
   const handleBrowseTsh = async (): Promise<void> => {
-    const picked = await window.launcherApi.pickBinaryFile('Teleport tsh CLI auswählen')
+    const picked = await window.launcherApi.pickBinaryFile(t('pickTsh'))
     if (picked) setTshPath(picked)
   }
 
@@ -185,7 +193,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           showTerminalByDefault,
           blurRadarBackdrop,
           shortcuts,
-          enableSlotShortcuts
+          enableSlotShortcuts,
+          locale
         }
       })
     } finally {
@@ -229,7 +238,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="header-brand-row">
             <CaptainWordmark height={26} />
             <span className="header-divider" />
-            <span className="header-tag">Einstellungen</span>
+            <span className="header-tag">{t('settingsTitle')}</span>
           </div>
 
           {canClose && (
@@ -237,8 +246,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               type="button"
               className="btn-ghost-icon"
               onClick={() => void window.launcherApi.closeSettings()}
-              title="Schließen (Esc)"
-              aria-label="Schließen"
+              title={t('settingsCloseEsc')}
+              aria-label={t('settingsClose')}
             >
               <span>✕</span>
             </button>
@@ -246,7 +255,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         <div className="settings-split-layout">
-          <nav className="settings-nav-rail" aria-label="Einstellungsbereiche">
+          <nav className="settings-nav-rail" aria-label={t('settingsNav')}>
             <button
               type="button"
               className={`settings-nav-item ${activeSection === 'teleport' ? 'is-active' : ''}`}
@@ -255,7 +264,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
               </svg>
-              <span>Teleport & Identität</span>
+              <span>{t('navTeleport')}</span>
             </button>
 
             <button
@@ -267,7 +276,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <rect x="3" y="3" width="18" height="18" rx="2" />
                 <line x1="3" y1="9" x2="21" y2="9" />
               </svg>
-              <span>Arbeitsbereich</span>
+              <span>{t('navWorkspace')}</span>
             </button>
 
             <button
@@ -280,7 +289,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <line x1="8.5" y1="7" x2="8.5" y2="17" />
                 <line x1="15.5" y1="7" x2="15.5" y2="17" />
               </svg>
-              <span>Paletten</span>
+              <span>{t('navPalettes')}</span>
             </button>
 
             <button
@@ -296,7 +305,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <line x1="18" y1="9" x2="18.01" y2="9" />
                 <line x1="8" y1="15" x2="16" y2="15" />
               </svg>
-              <span>Steuerung</span>
+              <span>{t('navControls')}</span>
             </button>
 
             <button
@@ -308,7 +317,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <polyline points="4 17 10 11 4 5" />
                 <line x1="12" y1="19" x2="20" y2="19" />
               </svg>
-              <span>System & Werkzeuge</span>
+              <span>{t('navSystem')}</span>
             </button>
           </nav>
 
@@ -336,17 +345,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {activeSection === 'teleport' && (
                 <>
                   <div className="settings-pane-intro">
-                    <h3 className="settings-pane-title">Teleport & Identität</h3>
-                    <p className="settings-pane-desc">
-                      Standard-Verbindungswerte und Zwei-Faktor-Verfahren für die integrierte{' '}
-                      <code>tsh</code>-Anmeldung.
-                    </p>
+                    <h3 className="settings-pane-title">{t('teleportTitle')}</h3>
+                    <p className="settings-pane-desc">{t('teleportDesc')}</p>
                   </div>
 
                   <div className="field-block">
                     <div className="field-label-row">
-                      <label className="field-label">Standard Teleport-Proxy</label>
-                      <span className="field-hint">Wird bei neuen Sitzungen vorausgefüllt</span>
+                      <label className="field-label">{t('teleportProxy')}</label>
+                      <span className="field-hint">{t('teleportProxyHint')}</span>
                     </div>
                     <div className="input-well">
                       <input
@@ -362,8 +368,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                   <div className="field-block">
                     <div className="field-label-row">
-                      <label className="field-label">Standard Teleport-Benutzername</label>
-                      <span className="field-hint">Verhindert Rückfall auf lokalen OS-Account</span>
+                      <label className="field-label">{t('teleportUser')}</label>
+                      <span className="field-hint">{t('teleportUserHint')}</span>
                     </div>
                     <div className="input-well">
                       <input
@@ -378,28 +384,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
 
                   <div className="field-block">
-                    <label className="field-label">Bevorzugtes Zwei-Faktor-Verfahren (MFA)</label>
+                    <label className="field-label">{t('mfaPreferred')}</label>
                     <div className="input-well">
                       <select
                         className="well-select"
                         value={mfaMode}
                         onChange={(e) => setMfaMode(e.target.value as TeleportMfaMode)}
                       >
-                        <option value="auto">Automatisch (Standard des Teleport-Clusters)</option>
-                        <option value="cross-platform">
-                          Hardware-Sicherheitsschlüssel (YubiKey / FIDO2)
-                        </option>
-                        <option value="platform">Plattform-Authenticator (Touch ID / Passkey)</option>
-                        <option value="otp">Authenticator-App (TOTP Einmalcode)</option>
+                        <option value="auto">{t('mfaAutoCluster')}</option>
+                        <option value="cross-platform">{t('mfaCrossPlatform')}</option>
+                        <option value="platform">{t('mfaPlatform')}</option>
+                        <option value="otp">{t('mfaOtp')}</option>
                       </select>
                     </div>
                   </div>
 
                   <div className="info-kv-row">
                     <span className="info-kv-key">
-                      {identityCleared
-                        ? 'Gespeicherte Anmeldedaten wurden zurückgesetzt.'
-                        : 'Gespeicherte Anmeldeidentität'}
+                      {identityCleared ? t('identityCleared') : t('savedIdentity')}
                     </span>
                     <button
                       type="button"
@@ -407,7 +409,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       style={{ padding: '6px 11px', fontSize: '12px' }}
                       onClick={() => void handleClearIdentity()}
                     >
-                      Identität zurücksetzen
+                      {t('resetIdentity')}
                     </button>
                   </div>
                 </>
@@ -416,11 +418,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {/* SECTION 2: WORKSPACE & APPEARANCE */}
               {activeSection === 'workspace' && (
                 <>
+                  <div className="field-block">
+                    <label className="field-label" htmlFor="captain-language">
+                      {t('language')}
+                    </label>
+                    <div className="input-well">
+                      <select
+                        id="captain-language"
+                        className="well-select"
+                        value={locale}
+                        onChange={(e) => setLocale(resolveLocale(e.target.value))}
+                      >
+                        <option value="en">{t('languageEnglish')}</option>
+                        <option value="de">{t('languageGerman')}</option>
+                      </select>
+                    </div>
+                  </div>
+
                   <div className="settings-pane-intro">
-                    <h3 className="settings-pane-title">Arbeitsbereich</h3>
-                    <p className="settings-pane-desc">
-                      Darstellung über Radar sowie Synchronisierung von Teleport-Clustern.
-                    </p>
+                    <h3 className="settings-pane-title">{t('workspaceTitle')}</h3>
+                    <p className="settings-pane-desc">{t('workspaceDesc')}</p>
                   </div>
 
                   <div className="pref-card-list">
@@ -429,13 +446,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onClick={() => setBlurRadarBackdrop((prev) => !prev)}
                     >
                       <div className="pref-toggle-copy">
-                        <span className="pref-toggle-title">
-                          Radar-Hintergrund bei geöffneten Menüs weichzeichnen
-                        </span>
-                        <span className="pref-toggle-desc">
-                          Zeichnet den aktiven Arbeitsbereich hinter Paletten und Einstellungen sanft
-                          weich, statt ihn auszublenden.
-                        </span>
+                        <span className="pref-toggle-title">{t('blurTitle')}</span>
+                        <span className="pref-toggle-desc">{t('blurDesc')}</span>
                       </div>
                       <button
                         type="button"
@@ -456,13 +468,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onClick={() => setSyncAllClusters((prev) => !prev)}
                     >
                       <div className="pref-toggle-copy">
-                        <span className="pref-toggle-title">
-                          Alle Teleport-Cluster automatisch synchronisieren
-                        </span>
-                        <span className="pref-toggle-desc">
-                          Führt nach der Anmeldung <code>tsh kube login --all</code> aus, damit
-                          sämtliche berechtigten Kubernetes-Cluster verfügbar sind.
-                        </span>
+                        <span className="pref-toggle-title">{t('syncAllTitle')}</span>
+                        <span className="pref-toggle-desc">{t('syncAllDesc')}</span>
                       </div>
                       <button
                         type="button"
@@ -483,13 +490,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onClick={() => setAutoSelectTeleportCluster((prev) => !prev)}
                     >
                       <div className="pref-toggle-copy">
-                        <span className="pref-toggle-title">
-                          Nach Anmeldung automatisch zu Teleport-Cluster wechseln
-                        </span>
-                        <span className="pref-toggle-desc">
-                          Aktiviert direkt einen neu geladenen Teleport-Kontext, wenn zuvor nur ein
-                          lokaler Cluster ausgewählt war.
-                        </span>
+                        <span className="pref-toggle-title">{t('autoSelectTitle')}</span>
+                        <span className="pref-toggle-desc">{t('autoSelectDesc')}</span>
                       </div>
                       <button
                         type="button"
@@ -510,13 +512,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       onClick={() => setShowTerminalByDefault((prev) => !prev)}
                     >
                       <div className="pref-toggle-copy">
-                        <span className="pref-toggle-title">
-                          Interaktive tsh-Konsole beim Login einblenden
-                        </span>
-                        <span className="pref-toggle-desc">
-                          Öffnet das eingebettete Diagnose-Terminal während der Teleport-Anmeldung
-                          standardmäßig aufgeklappt.
-                        </span>
+                        <span className="pref-toggle-title">{t('terminalDefaultTitle')}</span>
+                        <span className="pref-toggle-desc">{t('terminalDefaultDesc')}</span>
                       </div>
                       <button
                         type="button"
@@ -539,10 +536,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {activeSection === 'palettes' && (
                 <>
                   <div className="settings-pane-intro">
-                    <h3 className="settings-pane-title">Ansichts-Paletten</h3>
+                    <h3 className="settings-pane-title">{t('palettesTitle')}</h3>
                     <p className="settings-pane-desc">
-                      Verwalten Sie Ihre gespeicherten Paletten. Jede Palette fasst {PALETTE_SLOT_COUNT}{' '}
-                      horizontale Ansichten.
+                      {t('palettesDesc', { count: PALETTE_SLOT_COUNT })}
                     </p>
                   </div>
 
@@ -574,7 +570,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                               ) : (
                                 <>
                                   <span className="palette-manage-name">{palette.name}</span>
-                                  {isCurrent && <span className="pill-active-tag">Aktiv</span>}
+                                  {isCurrent && <span className="pill-active-tag">{t('paletteActive')}</span>}
                                   <span className="palette-manage-meta">
                                     {occupied}/{PALETTE_SLOT_COUNT}
                                   </span>
@@ -591,7 +587,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     void window.launcherApi.selectPalette(palette.id)
                                   }
                                 >
-                                  Auswählen
+                                  {t('paletteSelect')}
                                 </button>
                               )}
 
@@ -605,7 +601,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                       setEditingPaletteDraft(palette.name)
                                     }}
                                   >
-                                    Umbenennen
+                                    {t('paletteRename')}
                                   </button>
 
                                   {occupied > 0 && (
@@ -616,7 +612,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                         void window.launcherApi.clearPaletteSlots(palette.id)
                                       }
                                     >
-                                      Leeren
+                                      {t('paletteClear')}
                                     </button>
                                   )}
                                 </>
@@ -633,10 +629,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                     !palette.locked
                                   )
                                 }
-                                title={palette.locked ? 'Palette entsperren' : 'Palette sperren'}
-                                aria-label={
-                                  palette.locked ? 'Palette entsperren' : 'Palette sperren'
-                                }
+                                title={palette.locked ? t('paletteUnlock') : t('paletteLock')}
+                                aria-label={palette.locked ? t('paletteUnlock') : t('paletteLock')}
                               >
                                 <LockIcon locked={palette.locked} size={13} />
                               </button>
@@ -648,8 +642,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                   onClick={() =>
                                     void window.launcherApi.deletePalette(palette.id)
                                   }
-                                  title="Palette löschen"
-                                  aria-label="Palette löschen"
+                                  title={t('paletteDelete')}
+                                  aria-label={t('paletteDelete')}
                                 >
                                   <TrashBinIcon size={13} />
                                 </button>
@@ -667,7 +661,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           className="well-input"
                           value={newPaletteName}
                           onChange={(e) => setNewPaletteName(e.target.value)}
-                          placeholder="Neue Palette (z. B. Produktion, Incident, Staging)…"
+                          placeholder={t('palettePlaceholder')}
                           maxLength={48}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') {
@@ -682,7 +676,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         className="btn btn-secondary"
                         onClick={() => void handleCreatePalette()}
                       >
-                        Erstellen
+                        {t('paletteCreate')}
                       </button>
                     </div>
                   </div>
@@ -693,10 +687,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {activeSection === 'controls' && (
                 <>
                   <div className="settings-pane-intro">
-                    <h3 className="settings-pane-title">Steuerung</h3>
-                    <p className="settings-pane-desc">
-                      Klicken Sie auf ein Tastenkürzel, um eine neue Kombination aufzunehmen.
-                    </p>
+                    <h3 className="settings-pane-title">{t('controlsTitle')}</h3>
+                    <p className="settings-pane-desc">{t('controlsDesc')}</p>
                   </div>
 
                   <div className="shortcut-list">
@@ -729,7 +721,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                 }
                               >
                                 {isRecording ? (
-                                  <span className="recording-prompt">Taste drücken…</span>
+                                  <span className="recording-prompt">{t('shortcutPressKey')}</span>
                                 ) : (
                                   <span className="keycap-group">
                                     {keycaps.map((cap, idx) => (
@@ -751,7 +743,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                                       [action.id]: DEFAULT_SHORTCUT_BINDINGS[action.id]
                                     }))
                                   }
-                                  title="Auf Standardwert zurücksetzen"
+                                  title={t('shortcutReset')}
                                 >
                                   ↺
                                 </button>
@@ -762,7 +754,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           {(radarWarning || duplicateWith) && (
                             <div className="shortcut-warning-note">
                               {duplicateWith
-                                ? `Konflikt mit „${duplicateWith}“.`
+                                ? t('shortcutConflict', { name: duplicateWith })
                                 : radarWarning}
                             </div>
                           )}
@@ -778,13 +770,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     >
                       <div className="pref-toggle-copy">
                         <span className="pref-toggle-title">
-                          Direktwahl für Paletten-Slots ({isMac ? '⌥1' : 'Alt+1'}–
-                          {isMac ? `⌥${PALETTE_SLOT_COUNT}` : `Alt+${PALETTE_SLOT_COUNT}`})
+                          {t('slotShortcutsTitle', {
+                            range: isMac
+                              ? `⌥1–⌥${PALETTE_SLOT_COUNT}`
+                              : `Alt+1–Alt+${PALETTE_SLOT_COUNT}`
+                          })}
                         </span>
-                        <span className="pref-toggle-desc">
-                          Springt direkt zur gespeicherten Ansicht im jeweiligen Slot der aktiven
-                          Palette.
-                        </span>
+                        <span className="pref-toggle-desc">{t('slotShortcutsDesc')}</span>
                       </div>
                       <button
                         type="button"
@@ -802,7 +794,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
 
                   <div className="info-kv-row">
-                    <span className="info-kv-key">Tastenkürzel</span>
+                    <span className="info-kv-key">{t('shortcutsLabel')}</span>
                     <button
                       type="button"
                       className="btn btn-secondary"
@@ -812,7 +804,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         setEnableSlotShortcuts(true)
                       }}
                     >
-                      Standard wiederherstellen
+                      {t('shortcutsRestore')}
                     </button>
                   </div>
                 </>
@@ -822,20 +814,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               {activeSection === 'system' && (
                 <>
                   <div className="settings-pane-intro">
-                    <h3 className="settings-pane-title">System & Werkzeuge</h3>
-                    <p className="settings-pane-desc">
-                      Pfade zu den lokal installierten CLI-Werkzeugen <code>tsh</code> und{' '}
-                      <code>radar</code>.
-                    </p>
+                    <h3 className="settings-pane-title">{t('systemTitle')}</h3>
+                    <p className="settings-pane-desc">{t('systemDesc')}</p>
                   </div>
 
                   <div className="field-block">
                     <div className="field-label-row">
-                      <label className="field-label">Teleport CLI (tsh)</label>
+                      <label className="field-label">{t('tshLabel')}</label>
                       {binaries.resolvedTshPath ? (
-                        <span className="pill-detected">● Erkannt</span>
+                        <span className="pill-detected">● {t('detected')}</span>
                       ) : (
-                        <span className="pill-missing">● Nicht gefunden</span>
+                        <span className="pill-missing">● {t('missing')}</span>
                       )}
                     </div>
                     <div className="input-action-row">
@@ -845,25 +834,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           className="well-input"
                           value={tshPath}
                           onChange={(e) => setTshPath(e.target.value)}
-                          placeholder={binaries.resolvedTshPath || 'Automatisch aus System-PATH'}
+                          placeholder={binaries.resolvedTshPath || t('pathAutomatic')}
                           spellCheck={false}
                         />
                       </div>
                       <button type="button" className="btn btn-secondary" onClick={handleBrowseTsh}>
-                        Durchsuchen…
+                        {t('browse')}
                       </button>
                     </div>
                   </div>
 
                   <div className="field-block">
                     <div className="field-label-row">
-                      <label className="field-label">
-                        Lokales Cluster-Backend (radar / kubectl-radar)
-                      </label>
+                      <label className="field-label">{t('radarLabel')}</label>
                       {binaries.resolvedRadarPath ? (
-                        <span className="pill-detected">● Erkannt</span>
+                        <span className="pill-detected">● {t('detected')}</span>
                       ) : (
-                        <span className="pill-missing">● Nicht gefunden</span>
+                        <span className="pill-missing">● {t('missing')}</span>
                       )}
                     </div>
                     <div className="input-action-row">
@@ -873,7 +860,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           className="well-input"
                           value={radarPath}
                           onChange={(e) => setRadarPath(e.target.value)}
-                          placeholder={binaries.resolvedRadarPath || 'Automatisch aus System-PATH'}
+                          placeholder={binaries.resolvedRadarPath || t('pathAutomatic')}
                           spellCheck={false}
                         />
                       </div>
@@ -882,19 +869,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         className="btn btn-secondary"
                         onClick={handleBrowseRadar}
                       >
-                        Durchsuchen…
+                        {t('browse')}
                       </button>
                     </div>
                   </div>
 
                   <div className="info-kv-row">
-                    <span className="info-kv-key">Aktive KUBECONFIG</span>
+                    <span className="info-kv-key">{t('activeKubeconfig')}</span>
                     <span className="info-kv-val">{binaries.kubeconfigEnv}</span>
                   </div>
 
                   {canClose && (
                     <div className="info-kv-row">
-                      <span className="info-kv-key">Lokale Proxy- & Cluster-Dienste</span>
+                      <span className="info-kv-key">{t('localServices')}</span>
                       <button
                         type="button"
                         className="btn btn-secondary"
@@ -902,7 +889,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         disabled={restarting}
                         onClick={() => void handleRestartServices()}
                       >
-                        {restarting ? 'Startet neu…' : 'Dienste neu starten'}
+                        {restarting ? t('restarting') : t('restartServices')}
                       </button>
                     </div>
                   )}
@@ -919,7 +906,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               className="btn btn-secondary"
               onClick={() => void window.launcherApi.closeSettings()}
             >
-              Abbrechen
+              {t('settingsCancel')}
             </button>
           ) : (
             <span />
@@ -930,7 +917,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             className="btn btn-primary"
             disabled={saving || recordingAction !== null}
           >
-            <span>{saving ? 'Wird gespeichert…' : 'Speichern'}</span>
+            <span>{saving ? t('settingsSaving') : t('settingsSave')}</span>
             <span className="kbd-hint">↵</span>
           </button>
         </div>

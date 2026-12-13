@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { accessSync, constants, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
+import { resolveLocale, type AppLocale } from '@shared/i18n'
 import { normalizeShortcutBindings } from '@shared/shortcuts'
 import type { CaptainPreferences, ShortcutBindings, TeleportMfaMode } from '@shared/types'
 
@@ -17,6 +18,7 @@ export interface PersistedSettings {
   blurRadarBackdrop?: boolean
   shortcuts?: Partial<ShortcutBindings>
   enableSlotShortcuts?: boolean
+  locale?: AppLocale
 }
 
 const SETTINGS_FILE = 'captain-settings.json'
@@ -194,6 +196,7 @@ export function computeCaptainPreferences(settings: PersistedSettings): CaptainP
     settings.mfaMode && validMfa.includes(settings.mfaMode) ? settings.mfaMode : 'auto'
 
   return {
+    locale: resolveLocale(settings.locale),
     defaultTeleportProxy: settings.lastTeleportProxy || '',
     defaultTeleportUser: settings.lastTeleportUser || '',
     mfaMode,

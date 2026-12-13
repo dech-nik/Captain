@@ -1,3 +1,5 @@
+import type { AppLocale } from './i18n'
+
 export const PALETTE_SLOT_COUNT = 5
 
 export type TeleportMfaMode = 'auto' | 'cross-platform' | 'platform' | 'otp'
@@ -108,6 +110,7 @@ export type ShortcutActionId =
 export type ShortcutBindings = Record<ShortcutActionId, string>
 
 export interface CaptainPreferences {
+  locale: AppLocale
   defaultTeleportProxy: string
   defaultTeleportUser: string
   mfaMode: TeleportMfaMode

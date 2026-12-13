@@ -9,6 +9,7 @@ import {
 } from 'electron'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { resolveLocale } from '@shared/i18n'
 import { buildWorkspaceViewRef } from '@shared/radar-route'
 import {
   matchesElectronInput,
@@ -938,7 +939,8 @@ function registerIpcHandlers(): void {
       showTerminalByDefault: payload.preferences?.showTerminalByDefault ?? false,
       blurRadarBackdrop: payload.preferences?.blurRadarBackdrop ?? true,
       shortcuts: normalizeShortcutBindings(payload.preferences?.shortcuts),
-      enableSlotShortcuts: payload.preferences?.enableSlotShortcuts ?? true
+      enableSlotShortcuts: payload.preferences?.enableSlotShortcuts ?? true,
+      locale: resolveLocale(payload.preferences?.locale)
     }
     savePersistedSettings(app.getPath('userData'), persistedSettings)
 
