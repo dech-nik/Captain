@@ -31,67 +31,163 @@
 
   var ARCH_SCENARIOS = {
     healthy: {
-      link1: "#059669",
-      link2: "#0284c7",
-      proxyStroke: "#6d28d9",
-      clusterStroke: "#0284c7",
-      pillFill: "#ecfdf5",
+      l1Req: "#0284c7",
+      l1ReqDash: "",
+      l1Res: "#059669",
+      l1ResDash: "",
+      l1BadgeFill: "#ecfdf5",
+      l1BadgeStroke: "#a7f3d0",
+      l1BadgeColor: "#047857",
+      l1BadgeText: "200 OK",
+
+      proxyFill: "#ecfdf5",
+      proxyStroke: "#059669",
+      proxyTitle: "#047857",
+      proxySub: "#059669",
+      pillFill: "#ffffff",
       pillStroke: "#a7f3d0",
       pillTextColor: "#047857",
       pillText: "200 OK · LIVE",
-      authStroke: "#cbd5e1",
-      authBoxFill: "#ffffff",
-      authBoxStroke: "#cbd5e1",
-      authTextColor: "#64748b",
-      authLabel: "tsh overlay idle · session active",
+
+      l2ReqA: "#0284c7",
+      l2ReqB: "#0284c7",
+      l2ReqDash: "",
+      l2MarkBg: "#059669",
+      l2MarkSym: "✓",
+      l2Res: "#059669",
+      l2ResDash: "",
+      l2BadgeFill: "#ecfdf5",
+      l2BadgeStroke: "#a7f3d0",
+      l2BadgeColor: "#047857",
+      l2BadgeText: "200 OK",
+
+      clusterStroke: "#0284c7",
+      clusterDash: "",
+      clusterOpacity: "1",
+
+      authActive: false,
+      authTriggerText: "idle",
+      authOutText: "not needed",
       i18nKey: "arch.desc_healthy"
     },
     expired: {
-      link1: "#b45309",
-      link2: "#dc2626",
-      proxyStroke: "#b45309",
-      clusterStroke: "#dc2626",
-      pillFill: "#fef3c7",
+      l1Req: "#0284c7",
+      l1ReqDash: "",
+      l1Res: "#d97706",
+      l1ResDash: "4 4",
+      l1BadgeFill: "#fffbeb",
+      l1BadgeStroke: "#fde68a",
+      l1BadgeColor: "#b45309",
+      l1BadgeText: "WAIT AUTH",
+
+      proxyFill: "#fffbeb",
+      proxyStroke: "#d97706",
+      proxyTitle: "#92400e",
+      proxySub: "#b45309",
+      pillFill: "#ffffff",
       pillStroke: "#fcd34d",
       pillTextColor: "#92400e",
-      pillText: "401 AUTH EXPIRED",
-      authStroke: "#6d28d9",
-      authBoxFill: "#f5f3ff",
-      authBoxStroke: "#6d28d9",
-      authTextColor: "#5b21b6",
-      authLabel: "In-App tsh Login · FIDO2 / TOTP",
+      pillText: "401 EXPIRED",
+
+      l2ReqA: "#dc2626",
+      l2ReqB: "#fca5a5",
+      l2ReqDash: "4 4",
+      l2MarkBg: "#dc2626",
+      l2MarkSym: "✕",
+      l2Res: "#dc2626",
+      l2ResDash: "",
+      l2BadgeFill: "#fef2f2",
+      l2BadgeStroke: "#fecaca",
+      l2BadgeColor: "#b91c1c",
+      l2BadgeText: "401 AUTH",
+
+      clusterStroke: "#dc2626",
+      clusterDash: "",
+      clusterOpacity: "1",
+
+      authActive: true,
+      authTriggerText: "opens tsh",
+      authOutText: "re-auth + sync",
       i18nKey: "arch.desc_expired"
     },
     rbac: {
-      link1: "#0284c7",
-      link2: "#b45309",
+      l1Req: "#0284c7",
+      l1ReqDash: "",
+      l1Res: "#d97706",
+      l1ResDash: "",
+      l1BadgeFill: "#fffbeb",
+      l1BadgeStroke: "#fde68a",
+      l1BadgeColor: "#b45309",
+      l1BadgeText: "403 RBAC",
+
+      proxyFill: "#f0f9ff",
       proxyStroke: "#0284c7",
-      clusterStroke: "#b45309",
-      pillFill: "#e0f2fe",
-      pillStroke: "#7dd3fc",
+      proxyTitle: "#0369a1",
+      proxySub: "#0284c7",
+      pillFill: "#ffffff",
+      pillStroke: "#bae6fd",
       pillTextColor: "#0369a1",
-      pillText: "403 RBAC PASS",
-      authStroke: "#cbd5e1",
-      authBoxFill: "#ffffff",
-      authBoxStroke: "#cbd5e1",
-      authTextColor: "#64748b",
-      authLabel: "No re-login · Radar shows 403",
+      pillText: "PASS-THROUGH",
+
+      l2ReqA: "#0284c7",
+      l2ReqB: "#0284c7",
+      l2ReqDash: "",
+      l2MarkBg: "#d97706",
+      l2MarkSym: "!",
+      l2Res: "#d97706",
+      l2ResDash: "",
+      l2BadgeFill: "#fffbeb",
+      l2BadgeStroke: "#fde68a",
+      l2BadgeColor: "#b45309",
+      l2BadgeText: "403 DENIED",
+
+      clusterStroke: "#d97706",
+      clusterDash: "",
+      clusterOpacity: "1",
+
+      authActive: false,
+      authTriggerText: "skipped",
+      authOutText: "no re-login",
       i18nKey: "arch.desc_rbac"
     },
     offline: {
-      link1: "#64748b",
-      link2: "#dc2626",
+      l1Req: "#64748b",
+      l1ReqDash: "4 4",
+      l1Res: "#dc2626",
+      l1ResDash: "4 4",
+      l1BadgeFill: "#fef2f2",
+      l1BadgeStroke: "#fecaca",
+      l1BadgeColor: "#b91c1c",
+      l1BadgeText: "OFFLINE",
+
+      proxyFill: "#f8fafc",
       proxyStroke: "#64748b",
-      clusterStroke: "#dc2626",
+      proxyTitle: "#334155",
+      proxySub: "#64748b",
       pillFill: "#fef2f2",
       pillStroke: "#fecaca",
       pillTextColor: "#b91c1c",
-      pillText: "OFFLINE STATE",
-      authStroke: "#cbd5e1",
-      authBoxFill: "#ffffff",
-      authBoxStroke: "#cbd5e1",
-      authTextColor: "#64748b",
-      authLabel: "Clean offline · no login loop",
+      pillText: "UNREACHABLE",
+
+      l2ReqA: "#dc2626",
+      l2ReqB: "#cbd5e1",
+      l2ReqDash: "4 4",
+      l2MarkBg: "#dc2626",
+      l2MarkSym: "✕",
+      l2Res: "#cbd5e1",
+      l2ResDash: "3 4",
+      l2BadgeFill: "#fef2f2",
+      l2BadgeStroke: "#fecaca",
+      l2BadgeColor: "#b91c1c",
+      l2BadgeText: "NO ROUTE",
+
+      clusterStroke: "#dc2626",
+      clusterDash: "5 4",
+      clusterOpacity: "0.52",
+
+      authActive: false,
+      authTriggerText: "no loop",
+      authOutText: "stays offline",
       i18nKey: "arch.desc_offline"
     }
   };
@@ -585,6 +681,21 @@
   }
 
   /* ── Interactive Architecture Diagram ────────────────────────────── */
+  function setElAttr(id, attr, val) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    if (val === "" || val === null) {
+      el.removeAttribute(attr);
+    } else {
+      el.setAttribute(attr, val);
+    }
+  }
+
+  function setElText(id, text) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
   function selectArchScenario(scenario) {
     var cfg = ARCH_SCENARIOS[scenario];
     if (!cfg) return;
@@ -596,46 +707,76 @@
       btn.setAttribute("aria-pressed", active ? "true" : "false");
     });
 
-    var link1 = document.getElementById("arch-link-1");
-    var arrow1 = document.getElementById("arch-arrow-1");
-    var link2 = document.getElementById("arch-link-2");
-    var arrow2 = document.getElementById("arch-arrow-2");
-    var proxyNode = document.getElementById("arch-node-proxy");
-    var clusterNode = document.getElementById("arch-node-cluster");
-    var statusPill = document.getElementById("arch-status-pill");
-    var statusText = document.getElementById("arch-status-text");
-    var authPath = document.getElementById("arch-auth-path");
-    var authBox = document.getElementById("arch-auth-box");
-    var authLabel = document.getElementById("arch-auth-label");
+    // Link 1: Radar UI <-> k8s-proxy
+    setElAttr("arch-l1-req", "stroke", cfg.l1Req);
+    setElAttr("arch-l1-req", "stroke-dasharray", cfg.l1ReqDash);
+    setElAttr("arch-a1-req", "fill", cfg.l1Req);
+    setElAttr("arch-l1-res", "stroke", cfg.l1Res);
+    setElAttr("arch-l1-res", "stroke-dasharray", cfg.l1ResDash);
+    setElAttr("arch-a1-res", "fill", cfg.l1Res);
+    setElAttr("arch-l1-badge", "fill", cfg.l1BadgeFill);
+    setElAttr("arch-l1-badge", "stroke", cfg.l1BadgeStroke);
+    setElAttr("arch-l1-badge-text", "fill", cfg.l1BadgeColor);
+    setElText("arch-l1-badge-text", cfg.l1BadgeText);
+
+    // Center Node: k8s-proxy (Go)
+    setElAttr("arch-node-proxy", "fill", cfg.proxyFill);
+    setElAttr("arch-node-proxy", "stroke", cfg.proxyStroke);
+    setElAttr("arch-proxy-title", "fill", cfg.proxyTitle);
+    setElAttr("arch-proxy-sub", "fill", cfg.proxySub);
+    setElAttr("arch-status-pill", "fill", cfg.pillFill);
+    setElAttr("arch-status-pill", "stroke", cfg.pillStroke);
+    setElAttr("arch-status-text", "fill", cfg.pillTextColor);
+    setElText("arch-status-text", cfg.pillText);
+
+    // Link 2: k8s-proxy <-> Teleport & K8s (with center status/break mark)
+    setElAttr("arch-l2-req-a", "stroke", cfg.l2ReqA);
+    setElAttr("arch-l2-req-a", "stroke-dasharray", cfg.l2ReqDash);
+    setElAttr("arch-l2-req-b", "stroke", cfg.l2ReqB);
+    setElAttr("arch-l2-req-b", "stroke-dasharray", cfg.l2ReqDash);
+    setElAttr("arch-a2-req", "fill", cfg.l2ReqB);
+    setElAttr("arch-l2-mark-bg", "fill", cfg.l2MarkBg);
+    setElText("arch-l2-mark-symbol", cfg.l2MarkSym);
+    setElAttr("arch-l2-res", "stroke", cfg.l2Res);
+    setElAttr("arch-l2-res", "stroke-dasharray", cfg.l2ResDash);
+    setElAttr("arch-a2-res", "fill", cfg.l2Res);
+    setElAttr("arch-l2-badge", "fill", cfg.l2BadgeFill);
+    setElAttr("arch-l2-badge", "stroke", cfg.l2BadgeStroke);
+    setElAttr("arch-l2-badge-text", "fill", cfg.l2BadgeColor);
+    setElText("arch-l2-badge-text", cfg.l2BadgeText);
+
+    // Right Node: Teleport & K8s
+    setElAttr("arch-node-cluster", "stroke", cfg.clusterStroke);
+    setElAttr("arch-node-cluster", "stroke-dasharray", cfg.clusterDash);
+    setElAttr("arch-cluster-group", "opacity", cfg.clusterOpacity);
+
+    // Bottom Recovery Branch: k8s-proxy -> In-App tsh Login -> Teleport & K8s
+    var authLine = cfg.authActive ? "#7c3aed" : "#cbd5e1";
+    var authDash = cfg.authActive ? "" : "4 4";
+    var authWidth = cfg.authActive ? "2.4" : "1.6";
+    setElAttr("arch-auth-in", "stroke", authLine);
+    setElAttr("arch-auth-in", "stroke-dasharray", authDash);
+    setElAttr("arch-auth-in", "stroke-width", authWidth);
+    setElAttr("arch-auth-in-arrow", "fill", authLine);
+    setElAttr("arch-auth-trigger-text", "fill", cfg.authActive ? "#6d28d9" : "#94a3b8");
+    setElText("arch-auth-trigger-text", cfg.authTriggerText);
+
+    setElAttr("arch-auth-box", "fill", cfg.authActive ? "#f5f3ff" : "#ffffff");
+    setElAttr("arch-auth-box", "stroke", cfg.authActive ? "#7c3aed" : "#cbd5e1");
+    setElAttr("arch-auth-box", "stroke-width", cfg.authActive ? "2" : "1.5");
+    setElAttr("arch-auth-title", "fill", cfg.authActive ? "#5b21b6" : "#64748b");
+    setElAttr("arch-auth-label", "fill", cfg.authActive ? "#7c3aed" : "#94a3b8");
+
+    setElAttr("arch-auth-out", "stroke", authLine);
+    setElAttr("arch-auth-out", "stroke-dasharray", authDash);
+    setElAttr("arch-auth-out", "stroke-width", authWidth);
+    setElAttr("arch-auth-out-arrow", "fill", authLine);
+    setElAttr("arch-auth-out-pill", "fill", cfg.authActive ? "#f5f3ff" : "#f8fafc");
+    setElAttr("arch-auth-out-pill", "stroke", cfg.authActive ? "#c4b5fd" : "#e2e8f0");
+    setElAttr("arch-auth-out-text", "fill", cfg.authActive ? "#5b21b6" : "#94a3b8");
+    setElText("arch-auth-out-text", cfg.authOutText);
+
     var caption = document.getElementById("arch-caption");
-
-    if (link1) link1.setAttribute("stroke", cfg.link1);
-    if (arrow1) arrow1.setAttribute("fill", cfg.link1);
-    if (link2) link2.setAttribute("stroke", cfg.link2);
-    if (arrow2) arrow2.setAttribute("fill", cfg.link2);
-    if (proxyNode) proxyNode.setAttribute("stroke", cfg.proxyStroke);
-    if (clusterNode) clusterNode.setAttribute("stroke", cfg.clusterStroke);
-
-    if (statusPill) {
-      statusPill.setAttribute("fill", cfg.pillFill);
-      statusPill.setAttribute("stroke", cfg.pillStroke);
-    }
-    if (statusText) {
-      statusText.setAttribute("fill", cfg.pillTextColor);
-      statusText.textContent = cfg.pillText;
-    }
-    if (authPath) {
-      authPath.setAttribute("stroke", cfg.authStroke);
-      authPath.setAttribute("stroke-width", scenario === "expired" ? "2.4" : "1.8");
-    }
-    if (authBox) {
-      authBox.setAttribute("fill", cfg.authBoxFill);
-      authBox.setAttribute("stroke", cfg.authBoxStroke);
-    }
-    if (authLabel) {
-      authLabel.setAttribute("fill", cfg.authTextColor);
-      authLabel.textContent = cfg.authLabel;
-    }
     if (caption) {
       caption.innerHTML = t(cfg.i18nKey);
     }
