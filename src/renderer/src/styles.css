@@ -1523,7 +1523,8 @@ body,
 }
 
 .view-leaf-icon.view-cat-helm,
-.view-leaf-icon.view-cat-gitops {
+.view-leaf-icon.view-cat-gitops,
+.view-leaf-icon.view-cat-investigations {
   background: #f5f3ff;
   border-color: #ddd6fe;
   color: #6d28d9;
