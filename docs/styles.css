@@ -764,7 +764,7 @@ button:focus-visible {
   text-decoration: none;
 }
 
-/* Section Headings with Bare Semantic Icons & Copyable Anchor */
+/* Section Headings */
 .section-head {
   display: flex;
   align-items: center;
@@ -811,26 +811,6 @@ button:focus-visible {
   letter-spacing: -0.02em;
   line-height: 1.25;
   color: var(--ink);
-}
-
-.anchor-link {
-  margin-left: 2px;
-  color: var(--border-strong);
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 500;
-  opacity: 0;
-  transition: opacity 0.14s ease, color 0.14s ease;
-}
-
-.section-head:hover .anchor-link,
-.anchor-link:focus-visible {
-  opacity: 1;
-}
-
-.anchor-link:hover {
-  color: var(--emerald);
-  text-decoration: none;
 }
 
 .doc-section p {

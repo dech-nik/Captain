@@ -556,27 +556,6 @@
     });
   }
 
-  function copyAnchor(event, id) {
-    if (event) event.preventDefault();
-    var target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-    try {
-      history.replaceState(null, "", "#" + id);
-    } catch (_) {}
-
-    var url = window.location.origin + window.location.pathname + "#" + id;
-    var link = event ? event.currentTarget : null;
-    writeClipboard(url, function () {
-      if (!link) return;
-      link.classList.add("is-copied");
-      setTimeout(function () {
-        link.classList.remove("is-copied");
-      }, 1200);
-    });
-  }
-
   /* ── Interactive 5-Slot View Palette Demo ────────────────────────── */
   function clusterHelmSvg() {
     return (
@@ -788,7 +767,6 @@
   window.selectLangOption = selectLangOption;
   window.switchInstallTab = switchInstallTab;
   window.copyCode = copyCode;
-  window.copyAnchor = copyAnchor;
   window.toggleDesktopSidebar = toggleDesktopSidebar;
   window.toggleTocGroup = toggleTocGroup;
   window.toggleMobileDrawer = toggleMobileDrawer;
