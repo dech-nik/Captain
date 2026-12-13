@@ -839,6 +839,54 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
   },
 
   // Database Operators (CloudNativePG & Zalando)
+  poolers: {
+    category: 'database',
+    singular: 'Pooler',
+    pluralLabel: 'Poolers'
+  },
+  scheduledbackups: {
+    category: 'database',
+    singular: 'ScheduledBackup',
+    pluralLabel: 'ScheduledBackups'
+  },
+  objectstores: {
+    category: 'database',
+    singular: 'ObjectStore',
+    pluralLabel: 'ObjectStores'
+  },
+  databases: {
+    category: 'database',
+    singular: 'Database',
+    pluralLabel: 'Databases'
+  },
+  publications: {
+    category: 'database',
+    singular: 'Publication',
+    pluralLabel: 'Publications'
+  },
+  subscriptions: {
+    category: 'database',
+    singular: 'Subscription',
+    pluralLabel: 'Subscriptions'
+  },
+  imagecatalogs: {
+    category: 'database',
+    singular: 'ImageCatalog',
+    pluralLabel: 'ImageCatalogs'
+  },
+  clusterimagecatalogs: {
+    category: 'database',
+    singular: 'ClusterImageCatalog',
+    pluralLabel: 'ClusterImageCatalogs',
+    clusterScoped: true
+  },
+  postgresqls: {
+    category: 'database',
+    singular: 'PostgreSQL',
+    pluralLabel: 'PostgreSQLs'
+  },
+
+  // Observability (Prometheus & OpenTelemetry)
   customresourcedefinitions: {
     category: 'crd',
     singular: 'CustomResource',
