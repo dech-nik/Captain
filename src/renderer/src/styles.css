@@ -1548,6 +1548,12 @@ body,
   border-color: #c7d2fe;
   color: #4338ca;
 }
+.view-leaf-icon.view-cat-nodes,
+.view-leaf-icon.view-cat-capacity {
+  background: #f0fdfa;
+  border-color: #99f6e4;
+  color: #0f766e;
+}
 .view-leaf-copy {
   display: flex;
   flex-direction: column;
