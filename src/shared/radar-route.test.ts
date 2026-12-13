@@ -106,6 +106,42 @@ describe('radar-route hierarchy parser & view builder', () => {
     expect(traefikRoute.category).toBe('network')
     expect(traefikRoute.kindName).toBe('IngressRoutes')
   })
+  it('supports built-in config, admission, storage, rbac, and cluster resources with accurate scope', () => {
+    const priority = parseRadarRoute('/resources/priorityclasses?namespaces=default')
+    expect(priority.category).toBe('config')
+    expect(priority.kindName).toBe('PriorityClasses')
+    expect(priority.isClusterScoped).toBe(true)
+    expect(priority.namespaces).toEqual([])
+
+    const webhook = parseRadarRoute('/resources/validatingwebhookconfigurations')
+    expect(webhook.category).toBe('config')
+    expect(webhook.kindName).toBe('ValidatingWebhooks')
+    expect(webhook.isClusterScoped).toBe(true)
+
+    const lease = parseRadarRoute('/resources/leases?namespaces=kube-system')
+    expect(lease.category).toBe('config')
+    expect(lease.kindName).toBe('Leases')
+    expect(lease.isClusterScoped).toBe(false)
+
+    const snapshot = parseRadarRoute('/resources/volumesnapshots?namespaces=data')
+    expect(snapshot.category).toBe('storage')
+    expect(snapshot.kindName).toBe('VolumeSnapshots')
+
+    const csiDriver = parseRadarRoute('/resources/csidrivers')
+    expect(csiDriver.category).toBe('storage')
+    expect(csiDriver.isClusterScoped).toBe(true)
+
+    const rollout = parseRadarRoute('/resources/rollouts?apiGroup=argoproj.io&resource=prod/api')
+    expect(rollout.category).toBe('workloads')
+    expect(rollout.kindName).toBe('Rollout')
+    expect(rollout.targetName).toBe('api')
+
+    const clusterRole = parseRadarRoute('/resources/clusterroles?resource=cluster-admin')
+    expect(clusterRole.category).toBe('rbac')
+    expect(clusterRole.kindName).toBe('ClusterRole')
+    expect(clusterRole.isClusterScoped).toBe(true)
+    expect(clusterRole.namespaces).toEqual([])
+  })
   it('parses fullscreen workload routes and marks cluster-scoped resources', () => {
     const workload = parseRadarRoute('/workload/deployments/payments/checkout-api?tab=logs')
     expect(workload.category).toBe('workloads')
