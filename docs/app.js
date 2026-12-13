@@ -1,6 +1,6 @@
 (function () {
-  const INSTALL_TABS = ["macos", "windows", "linux", "source"];
-  const LANG_STORAGE_KEY = "captain-pages-lang";
+  const INSTALL_TABS = ["macos", "windows", "linux"];
+  const LANG_STORAGE_KEY = "captain-docs-lang";
   const translations = window.CAPTAIN_TRANSLATIONS || {};
 
   function resolveInitialLang() {
@@ -8,22 +8,16 @@
       const stored = localStorage.getItem(LANG_STORAGE_KEY);
       if (stored === "en" || stored === "de") return stored;
     } catch {
-      // Ignore storage access restrictions
+      // Ignore storage restrictions
     }
     const navLang = (navigator.language || "en").toLowerCase();
     return navLang.startsWith("de") ? "de" : "en";
   }
 
   let currentLang = resolveInitialLang();
-  let isMobileMenuOpen = false;
+  let isMobileTocOpen = false;
 
-  function renderIcons() {
-    if (window.lucide && typeof window.lucide.createIcons === "function") {
-      window.lucide.createIcons();
-    }
-  }
-
-  function detectDefaultInstallTab() {
+  function detectPlatformTab() {
     const platform = (
       (navigator.userAgentData && navigator.userAgentData.platform) ||
       navigator.platform ||
@@ -40,14 +34,14 @@
     if (!INSTALL_TABS.includes(activeTab)) return;
 
     INSTALL_TABS.forEach((tab) => {
-      const pane = document.getElementById("install-pane-" + tab);
+      const panel = document.getElementById("tab-panel-" + tab);
       const btn = document.getElementById("tab-btn-" + tab);
-      const isSelected = tab === activeTab;
+      const selected = tab === activeTab;
 
-      if (pane) pane.classList.toggle("hidden", !isSelected);
+      if (panel) panel.hidden = !selected;
       if (btn) {
-        btn.classList.toggle("active", isSelected);
-        btn.setAttribute("aria-selected", String(isSelected));
+        btn.classList.toggle("is-active", selected);
+        btn.setAttribute("aria-selected", String(selected));
       }
     });
   };
@@ -59,42 +53,20 @@
     const text = (el.innerText || el.textContent || "").trim();
     if (!text) return;
 
-    const showCopiedState = () => {
+    const showFeedback = () => {
       const dict = translations[currentLang] || translations.en || {};
-      const copyTextSpan = btn.querySelector(".copy-text");
-      const icon = btn.querySelector("i, svg");
-
-      btn.classList.add("border-emerald-400/50", "text-emerald-400");
-      if (copyTextSpan) {
-        copyTextSpan.textContent = dict["install.copied"] || "Copied!";
-      }
-      if (icon) {
-        const replacement = document.createElement("i");
-        replacement.setAttribute("data-lucide", "check");
-        replacement.className = "w-3.5 h-3.5";
-        icon.replaceWith(replacement);
-        renderIcons();
-      }
+      btn.classList.add("is-copied");
+      btn.textContent = dict["action.copied"] || "Copied";
 
       setTimeout(() => {
         const resetDict = translations[currentLang] || translations.en || {};
-        btn.classList.remove("border-emerald-400/50", "text-emerald-400");
-        if (copyTextSpan) {
-          copyTextSpan.textContent = resetDict["install.copy"] || "Copy";
-        }
-        const currentIcon = btn.querySelector("i, svg");
-        if (currentIcon) {
-          const replacement = document.createElement("i");
-          replacement.setAttribute("data-lucide", "copy");
-          replacement.className = "w-3.5 h-3.5";
-          currentIcon.replaceWith(replacement);
-          renderIcons();
-        }
-      }, 2000);
+        btn.classList.remove("is-copied");
+        btn.textContent = resetDict["action.copy"] || "Copy";
+      }, 1800);
     };
 
     if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-      navigator.clipboard.writeText(text).then(showCopiedState).catch(() => {});
+      navigator.clipboard.writeText(text).then(showFeedback).catch(() => {});
       return;
     }
 
@@ -106,29 +78,20 @@
     textarea.select();
     try {
       document.execCommand("copy");
-      showCopiedState();
+      showFeedback();
     } finally {
       document.body.removeChild(textarea);
     }
   };
 
-  window.toggleMobileMenu = function toggleMobileMenu(forceState) {
-    const menu = document.getElementById("mobile-menu");
-    const btn = document.getElementById("mobile-menu-btn");
-    if (!menu || !btn) return;
+  window.toggleMobileToc = function toggleMobileToc(forceState) {
+    const drawer = document.getElementById("mobile-toc-drawer");
+    const btn = document.getElementById("mobile-toc-btn");
+    if (!drawer || !btn) return;
 
-    isMobileMenuOpen = typeof forceState === "boolean" ? forceState : !isMobileMenuOpen;
-    menu.classList.toggle("hidden", !isMobileMenuOpen);
-
-    const existingIcon = btn.querySelector("i, svg");
-    if (existingIcon) {
-      const replacement = document.createElement("i");
-      replacement.id = "mobile-menu-icon";
-      replacement.setAttribute("data-lucide", isMobileMenuOpen ? "x" : "menu");
-      replacement.className = "w-4 h-4";
-      existingIcon.replaceWith(replacement);
-      renderIcons();
-    }
+    isMobileTocOpen = typeof forceState === "boolean" ? forceState : !isMobileTocOpen;
+    drawer.classList.toggle("is-open", isMobileTocOpen);
+    btn.setAttribute("aria-expanded", String(isMobileTocOpen));
   };
 
   window.setLang = function setLang(lang) {
@@ -138,7 +101,7 @@
     try {
       localStorage.setItem(LANG_STORAGE_KEY, lang);
     } catch {
-      // Ignore storage access restrictions
+      // Ignore storage restrictions
     }
 
     document.documentElement.lang = lang;
@@ -169,30 +132,39 @@
 
     const btnEn = document.getElementById("lang-en");
     const btnDe = document.getElementById("lang-de");
-    if (btnEn) btnEn.classList.toggle("active", lang === "en");
-    if (btnDe) btnDe.classList.toggle("active", lang === "de");
+    if (btnEn) btnEn.classList.toggle("is-active", lang === "en");
+    if (btnDe) btnDe.classList.toggle("is-active", lang === "de");
   };
 
-  // Scroll-triggered back-to-top button
-  const backToTopBtn = document.getElementById("back-to-top");
-  if (backToTopBtn) {
-    window.addEventListener(
-      "scroll",
-      () => {
-        const visible = window.scrollY > 360;
-        backToTopBtn.classList.toggle("opacity-0", !visible);
-        backToTopBtn.classList.toggle("pointer-events-none", !visible);
-        backToTopBtn.classList.toggle("translate-y-3", !visible);
-        backToTopBtn.classList.toggle("opacity-100", visible);
-        backToTopBtn.classList.toggle("pointer-events-auto", visible);
-        backToTopBtn.classList.toggle("translate-y-0", visible);
+  function setupScrollSpy() {
+    const sections = Array.from(document.querySelectorAll(".doc-section[id]"));
+    const tocLinks = Array.from(document.querySelectorAll(".sidebar .toc-link"));
+    if (!sections.length || !tocLinks.length || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+
+    const setActive = (id) => {
+      tocLinks.forEach((link) => {
+        link.classList.toggle("is-active", link.getAttribute("href") === "#" + id);
+      });
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          setActive(visible[0].target.id);
+        }
       },
-      { passive: true }
+      { rootMargin: "-72px 0px -65% 0px", threshold: 0 }
     );
+
+    sections.forEach((section) => observer.observe(section));
   }
 
-  // Initialize UI
-  renderIcons();
-  window.switchInstallTab(detectDefaultInstallTab());
+  window.switchInstallTab(detectPlatformTab());
   window.setLang(currentLang);
+  setupScrollSpy();
 })();
