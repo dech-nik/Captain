@@ -141,6 +141,26 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
     pluralLabel: 'ClusterWorkflowTemplates',
     clusterScoped: true
   },
+  rayclusters: {
+    category: 'workloads',
+    singular: 'RayCluster',
+    pluralLabel: 'RayClusters'
+  },
+  rayjobs: {
+    category: 'workloads',
+    singular: 'RayJob',
+    pluralLabel: 'RayJobs'
+  },
+  rayservices: {
+    category: 'workloads',
+    singular: 'RayService',
+    pluralLabel: 'RayServices'
+  },
+  inferenceservices: {
+    category: 'workloads',
+    singular: 'InferenceService',
+    pluralLabel: 'InferenceServices'
+  },
   services: {
     category: 'network',
     singular: 'Service',
