@@ -1567,6 +1567,32 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
     }
   }
 
+  // 15. Resource Compare (/compare?kind=deployments&a=ns/one&b=ns/two&apiGroup=...)
+  if (root === 'compare') {
+    const compareKind = parsed.searchParams.get('kind')
+    const spec = compareKind ? resolveResourceSpec(compareKind, apiGroup) : undefined
+    const aTarget = parseResourceQueryTarget(parsed.searchParams.get('a'))
+    const bTarget = parseResourceQueryTarget(parsed.searchParams.get('b'))
+    const targetName =
+      aTarget.name && bTarget.name
+        ? `${aTarget.name} ↔ ${bTarget.name}`
+        : aTarget.name || bTarget.name
+    const namespaces = Array.from(
+      new Set(
+        [aTarget.namespace, bTarget.namespace, ...queryNamespaces].filter(
+          (ns): ns is string => Boolean(ns)
+        )
+      )
+    )
+    return {
+      routePath,
+      category: 'compare',
+      kindName: spec ? spec.singular : 'Vergleich',
+      targetName,
+      namespaces: spec?.clusterScoped ? [] : namespaces,
+      isClusterScoped: Boolean(spec?.clusterScoped)
+    }
+  }
   // Fallback for workspace extensions
   return {
     routePath,

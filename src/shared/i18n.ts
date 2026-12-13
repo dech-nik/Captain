@@ -200,6 +200,7 @@ const en = {
   kindUpgradeCheck: 'Upgrade check',
   kindClusterChecks: 'Cluster checks',
   kindCnpgDeclarations: 'CNPG declarations',
+  kindCompare: 'Compare',
 
   menuConnection: 'Connection',
   menuPalettes: 'View palettes…',
@@ -433,6 +434,7 @@ const de: Record<MessageKey, string> = {
   kindUpgradeCheck: 'Upgrade-Prüfung',
   kindClusterChecks: 'Cluster-Checks',
   kindCnpgDeclarations: 'CNPG-Deklarationen',
+  kindCompare: 'Vergleich',
 
   menuConnection: 'Verbindung',
   menuPalettes: 'Ansichts-Paletten…',
@@ -506,6 +508,8 @@ const kindPairs: Array<[string, MessageKey]> = [
   ['Cluster checks', 'kindClusterChecks'],
   ['CNPG-Deklarationen', 'kindCnpgDeclarations'],
   ['CNPG declarations', 'kindCnpgDeclarations'],
+  ['Vergleich', 'kindCompare'],
+  ['Compare', 'kindCompare'],
   ['Kein Cluster', 'noCluster'],
   ['No cluster', 'noCluster']
 ]
