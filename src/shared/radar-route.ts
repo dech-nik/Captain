@@ -348,6 +348,51 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
     singular: 'WorkloadGroup',
     pluralLabel: 'WorkloadGroups'
   },
+  ingressroutes: {
+    category: 'network',
+    singular: 'IngressRoute',
+    pluralLabel: 'IngressRoutes'
+  },
+  ingressroutetcps: {
+    category: 'network',
+    singular: 'IngressRouteTCP',
+    pluralLabel: 'IngressRouteTCPs'
+  },
+  ingressrouteudps: {
+    category: 'network',
+    singular: 'IngressRouteUDP',
+    pluralLabel: 'IngressRouteUDPs'
+  },
+  middlewares: {
+    category: 'network',
+    singular: 'Middleware',
+    pluralLabel: 'Middlewares'
+  },
+  middlewaretcps: {
+    category: 'network',
+    singular: 'MiddlewareTCP',
+    pluralLabel: 'MiddlewareTCPs'
+  },
+  tlsoptions: {
+    category: 'network',
+    singular: 'TLSOption',
+    pluralLabel: 'TLSOptions'
+  },
+  tlsstores: {
+    category: 'network',
+    singular: 'TLSStore',
+    pluralLabel: 'TLSStores'
+  },
+  traefikservices: {
+    category: 'network',
+    singular: 'TraefikService',
+    pluralLabel: 'TraefikServices'
+  },
+  serverstransports: {
+    category: 'network',
+    singular: 'ServersTransport',
+    pluralLabel: 'ServersTransports'
+  },
   configmaps: {
     category: 'config',
     singular: 'ConfigMap',
