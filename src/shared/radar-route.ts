@@ -1465,15 +1465,43 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
     }
   }
 
-  // 11. Cost & Capacity
-  if (root === 'cost' || root === 'capacity') {
+  // 11. Cost (/cost or /cost/rightsizing)
+  if (root === 'cost') {
     const isRightsizing = (segments[1] || '').toLowerCase() === 'rightsizing'
     return {
       routePath,
       category: 'cost',
-      kindName: isRightsizing ? 'Rightsizing' : root === 'capacity' ? 'Kapazität' : 'Kosten',
-      namespaces: root === 'cost' && !isRightsizing ? [] : queryNamespaces,
-      isClusterScoped: root === 'cost' && !isRightsizing
+      kindName: isRightsizing ? 'Rightsizing' : 'Kosten',
+      namespaces: isRightsizing ? queryNamespaces : [],
+      isClusterScoped: !isRightsizing
+    }
+  }
+
+  // 12. Capacity (/capacity, /capacity/demand, /capacity/activity, /capacity/pools/:poolName/...)
+  if (root === 'capacity') {
+    const sub = (segments[1] || '').toLowerCase()
+    if (sub === 'pools' && segments[2]) {
+      return {
+        routePath,
+        category: 'capacity',
+        kindName: 'NodePool',
+        targetName: segments[2],
+        namespaces: [],
+        isClusterScoped: true
+      }
+    }
+    const kindName =
+      sub === 'demand'
+        ? 'Kapazitätsbedarf'
+        : sub === 'activity'
+          ? 'Kapazitätsaktivität'
+          : 'Kapazität'
+    return {
+      routePath,
+      category: 'capacity',
+      kindName,
+      namespaces: [],
+      isClusterScoped: true
     }
   }
 
