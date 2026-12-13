@@ -1423,14 +1423,23 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
     }
   }
 
-  // 8. Issues / Warnings
+  // 8. Issues / Warnings (/issues or /issues?kind=Ingress&resource=edge/web)
   if (root === 'issues') {
+    const focused = parseResourceQueryTarget(parsed.searchParams.get('resource'))
+    const issueKind = parsed.searchParams.get('kind')
+    const spec = issueKind ? resolveResourceSpec(issueKind, apiGroup) : undefined
+    const isClusterScoped = Boolean(focused.name && !focused.namespace && spec?.clusterScoped)
     return {
       routePath,
       category: 'issues',
       kindName: 'Probleme',
-      namespaces: queryNamespaces,
-      isClusterScoped: false
+      targetName: focused.name,
+      namespaces: isClusterScoped
+        ? []
+        : focused.namespace
+          ? Array.from(new Set([focused.namespace, ...queryNamespaces]))
+          : queryNamespaces,
+      isClusterScoped
     }
   }
 
