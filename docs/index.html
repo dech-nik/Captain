@@ -390,6 +390,79 @@ chmod +x Captain-1.2.0.AppImage
         </div>
       </section>
 
+      <!-- Architecture -->
+      <section id="architecture" class="doc-section">
+        <h2 data-i18n="arch.title">Architecture</h2>
+        <p data-i18n="arch.intro">
+          Radar talks only to a local Go proxy (k8s-proxy) over loopback TLS. That proxy uses your real kubeconfig and Teleport credentials, and reports whichever cluster Radar is querying so Captain tracks the active context live without polling.
+        </p>
+
+        <div class="flow-strip" aria-label="Request flow">
+          <span class="flow-node">Radar <small>UI</small></span>
+          <span class="flow-arrow" aria-hidden="true">↔</span>
+          <span class="flow-node is-proxy">k8s-proxy <small>127.0.0.1</small></span>
+          <span class="flow-arrow" aria-hidden="true">↔</span>
+          <span class="flow-node">Kubeconfig &amp; tsh <small>Teleport</small></span>
+        </div>
+
+        <ul class="doc-list">
+          <li data-i18n-html="arch.auth">
+            <strong>Expired or revoked Teleport credentials</strong> — Captain opens the in-app sign-in screen and reconnects Radar automatically once authenticated.
+          </li>
+          <li data-i18n-html="arch.rbac">
+            <strong>Kubernetes permission errors</strong> — Passed through unchanged as normal RBAC errors inside Radar.
+          </li>
+          <li data-i18n-html="arch.offline">
+            <strong>Unreachable clusters</strong> — Stay offline instead of triggering repeated login prompts.
+          </li>
+        </ul>
+      </section>
+
+      <!-- Building from source -->
+      <section id="source" class="doc-section">
+        <h2 data-i18n="source.title">Building from source</h2>
+        <p data-i18n-html="source.intro">
+          Requires <code>Node.js 22+</code>, <code>npm 10+</code>, and <code>Go 1.26+</code> (for compiling <code>k8s-proxy</code>).
+        </p>
+
+        <div class="code-wrap">
+          <button type="button" class="copy-btn" onclick="copyCode(this, 'code-source')" data-i18n="action.copy">Copy</button>
+          <pre><code id="code-source">git clone https://github.com/dech-nik/Captain.git
+cd Captain
+npm install
+
+<span class="code-comment"># Build the local Go proxy and start Captain in development mode</span>
+npm run dev
+
+<span class="code-comment"># Run both Go and TypeScript test suites</span>
+npm run test:all</code></pre>
+        </div>
+      </section>
+
+      <!-- Licensing -->
+      <section id="licensing" class="doc-section">
+        <h2 data-i18n="license.title">Licensing</h2>
+        <p data-i18n-html="license.own">
+          Captain's own source code is released under <a href="https://github.com/dech-nik/Captain/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">0BSD</a> — no obligations on that code.
+        </p>
+        <p data-i18n-html="license.deps">
+          Bundled libraries are strictly MIT, BSD, ISC, or Apache-2.0 with zero copyleft. Full license texts are kept in <a href="https://github.com/dech-nik/Captain/tree/main/licenses" target="_blank" rel="noopener noreferrer"><code>licenses/</code></a> and mapped in <a href="https://github.com/dech-nik/Captain/blob/main/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener noreferrer"><code>THIRD-PARTY-NOTICES.md</code></a>.
+        </p>
+        <div class="doc-note" data-i18n-html="license.external">
+          <code>tsh</code> and Radar are not included in Captain downloads. They run from your local installation, so Captain does not redistribute them.
+        </div>
+      </section>
+
+      <footer class="doc-footer">
+        <span data-i18n="footer.copy">Captain · 0BSD License</span>
+        <div class="doc-footer-links">
+          <a href="https://github.com/dech-nik/Captain" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/dech-nik/Captain/releases" target="_blank" rel="noopener noreferrer" data-i18n="nav.releases">Releases</a>
+          <a href="https://github.com/dech-nik/Captain/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" data-i18n="overview.changelog">Changelog</a>
+          <a href="https://github.com/dech-nik/Captain/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer" data-i18n="footer.contributing">Contributing</a>
+        </div>
+      </footer>
+
     </main>
   </div>
 
