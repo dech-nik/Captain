@@ -1156,6 +1156,12 @@ function safeDecode(part: string): string {
   }
 }
 
+function sanitizePageTitle(pageTitle?: string): string | undefined {
+  if (!pageTitle) return undefined
+  const clean = pageTitle.replace(/\s*[·|-]\s*Radar$/i, '').trim()
+  if (!clean || /^radar$/i.test(clean)) return undefined
+  return clean
+}
 function extractNamespaces(searchParams: URLSearchParams): string[] {
   const multi = searchParams.get('namespaces')
   if (multi) {
