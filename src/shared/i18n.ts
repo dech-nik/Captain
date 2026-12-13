@@ -201,6 +201,8 @@ const en = {
   kindClusterChecks: 'Cluster checks',
   kindCnpgDeclarations: 'CNPG declarations',
   kindCompare: 'Compare',
+  kindInvestigation: 'Investigation',
+  kindInvestigations: 'Investigations',
 
   menuConnection: 'Connection',
   menuPalettes: 'View palettes…',
@@ -435,6 +437,8 @@ const de: Record<MessageKey, string> = {
   kindClusterChecks: 'Cluster-Checks',
   kindCnpgDeclarations: 'CNPG-Deklarationen',
   kindCompare: 'Vergleich',
+  kindInvestigation: 'Untersuchung',
+  kindInvestigations: 'Untersuchungen',
 
   menuConnection: 'Verbindung',
   menuPalettes: 'Ansichts-Paletten…',
@@ -510,6 +514,10 @@ const kindPairs: Array<[string, MessageKey]> = [
   ['CNPG declarations', 'kindCnpgDeclarations'],
   ['Vergleich', 'kindCompare'],
   ['Compare', 'kindCompare'],
+  ['Untersuchung', 'kindInvestigation'],
+  ['Investigation', 'kindInvestigation'],
+  ['Untersuchungen', 'kindInvestigations'],
+  ['Investigations', 'kindInvestigations'],
   ['Kein Cluster', 'noCluster'],
   ['No cluster', 'noCluster']
 ]

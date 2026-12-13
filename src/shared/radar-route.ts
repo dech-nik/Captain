@@ -1593,6 +1593,18 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
       isClusterScoped: Boolean(spec?.clusterScoped)
     }
   }
+  // 16. Investigations (/investigations or /investigations/:runId)
+  if (root === 'investigations') {
+    const runId = segments[1] || undefined
+    return {
+      routePath,
+      category: 'investigations',
+      kindName: runId ? 'Untersuchung' : 'Untersuchungen',
+      targetName: runId,
+      namespaces: queryNamespaces,
+      isClusterScoped: false
+    }
+  }
   // Fallback for workspace extensions
   return {
     routePath,

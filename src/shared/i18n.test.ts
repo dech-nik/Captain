@@ -19,6 +19,7 @@ describe('UI language catalog', () => {
     expect(localizeKindName('Fleet-Topologie', 'en')).toBe('Fleet topology')
     expect(localizeKindName('Kapazitätsbedarf', 'en')).toBe('Capacity demand')
     expect(localizeKindName('Vergleich', 'en')).toBe('Compare')
+    expect(localizeKindName('Untersuchungen', 'en')).toBe('Investigations')
     expect(localizeKindName('Certificates', 'de')).toBe('Certificates')
   })
 })
