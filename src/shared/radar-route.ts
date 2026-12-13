@@ -393,6 +393,33 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
     singular: 'ServersTransport',
     pluralLabel: 'ServersTransports'
   },
+  httpproxies: {
+    category: 'network',
+    singular: 'HTTPProxy',
+    pluralLabel: 'HTTPProxies'
+  },
+  ciliumnetworkpolicies: {
+    category: 'network',
+    singular: 'CiliumNetworkPolicy',
+    pluralLabel: 'CiliumNetworkPolicies'
+  },
+  ciliumclusterwidenetworkpolicies: {
+    category: 'network',
+    singular: 'CiliumClusterwideNetworkPolicy',
+    pluralLabel: 'CiliumClusterwideNetworkPolicies',
+    clusterScoped: true
+  },
+  ciliumendpoints: {
+    category: 'network',
+    singular: 'CiliumEndpoint',
+    pluralLabel: 'CiliumEndpoints'
+  },
+  ciliumnodes: {
+    category: 'network',
+    singular: 'CiliumNode',
+    pluralLabel: 'CiliumNodes',
+    clusterScoped: true
+  },
   configmaps: {
     category: 'config',
     singular: 'ConfigMap',
