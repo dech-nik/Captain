@@ -298,6 +298,56 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
     singular: 'ClientTrafficPolicy',
     pluralLabel: 'ClientTrafficPolicies'
   },
+  virtualservices: {
+    category: 'network',
+    singular: 'VirtualService',
+    pluralLabel: 'VirtualServices'
+  },
+  destinationrules: {
+    category: 'network',
+    singular: 'DestinationRule',
+    pluralLabel: 'DestinationRules'
+  },
+  serviceentries: {
+    category: 'network',
+    singular: 'ServiceEntry',
+    pluralLabel: 'ServiceEntries'
+  },
+  sidecars: {
+    category: 'network',
+    singular: 'Sidecar',
+    pluralLabel: 'Sidecars'
+  },
+  peerauthentications: {
+    category: 'network',
+    singular: 'PeerAuthentication',
+    pluralLabel: 'PeerAuthentications'
+  },
+  authorizationpolicies: {
+    category: 'network',
+    singular: 'AuthorizationPolicy',
+    pluralLabel: 'AuthorizationPolicies'
+  },
+  requestauthentications: {
+    category: 'network',
+    singular: 'RequestAuthentication',
+    pluralLabel: 'RequestAuthentications'
+  },
+  envoyfilters: {
+    category: 'network',
+    singular: 'EnvoyFilter',
+    pluralLabel: 'EnvoyFilters'
+  },
+  workloadentries: {
+    category: 'network',
+    singular: 'WorkloadEntry',
+    pluralLabel: 'WorkloadEntries'
+  },
+  workloadgroups: {
+    category: 'network',
+    singular: 'WorkloadGroup',
+    pluralLabel: 'WorkloadGroups'
+  },
   configmaps: {
     category: 'config',
     singular: 'ConfigMap',
