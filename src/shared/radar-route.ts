@@ -792,6 +792,53 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
     singular: 'Event',
     pluralLabel: 'Events'
   },
+  applicationsets: {
+    category: 'gitops',
+    singular: 'ApplicationSet',
+    pluralLabel: 'ApplicationSets'
+  },
+  appprojects: {
+    category: 'gitops',
+    singular: 'AppProject',
+    pluralLabel: 'AppProjects'
+  },
+  kustomizations: {
+    category: 'gitops',
+    singular: 'Kustomization',
+    pluralLabel: 'Kustomizations'
+  },
+  helmreleases: {
+    category: 'gitops',
+    singular: 'HelmRelease',
+    pluralLabel: 'HelmReleases'
+  },
+  helmrepositories: {
+    category: 'gitops',
+    singular: 'HelmRepository',
+    pluralLabel: 'HelmRepositories'
+  },
+  helmcharts: {
+    category: 'gitops',
+    singular: 'HelmChart',
+    pluralLabel: 'HelmCharts'
+  },
+  gitrepositories: {
+    category: 'gitops',
+    singular: 'GitRepository',
+    pluralLabel: 'GitRepositories'
+  },
+  ocirepositories: {
+    category: 'gitops',
+    singular: 'OCIRepository',
+    pluralLabel: 'OCIRepositories'
+  },
+  buckets: {
+    category: 'gitops',
+    singular: 'Bucket',
+    pluralLabel: 'Buckets'
+  },
+
+  // Database Operators (CloudNativePG & Zalando)
   customresourcedefinitions: {
     category: 'crd',
     singular: 'CustomResource',
