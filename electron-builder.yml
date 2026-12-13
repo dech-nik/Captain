@@ -5,6 +5,7 @@ directories:
   output: dist
 files:
   - '!**/.vscode/*'
+  - '!docs/*'
   - '!src/*'
   - '!proxy/*'
   - '!electron.vite.config.*'
