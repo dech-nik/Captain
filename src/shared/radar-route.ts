@@ -1410,7 +1410,7 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
 
   // 7. Applications (/applications?app=ns/name)
   if (root === 'applications') {
-    const appTarget = parseResourceQueryTarget(parsed.searchParams.get('app'))
+    const appTarget = parseAppQueryTarget(parsed.searchParams.get('app'))
     return {
       routePath,
       category: 'applications',
