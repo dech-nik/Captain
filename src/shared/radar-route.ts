@@ -84,6 +84,63 @@ const K8S_PLURAL_SPECS: Record<string, K8sKindSpec> = {
     singular: 'Autoscaler',
     pluralLabel: 'Autoscaler'
   },
+  verticalpodautoscalers: {
+    category: 'workloads',
+    singular: 'VerticalPodAutoscaler',
+    pluralLabel: 'VerticalPodAutoscalers'
+  },
+  scaledobjects: {
+    category: 'workloads',
+    singular: 'ScaledObject',
+    pluralLabel: 'ScaledObjects'
+  },
+  scaledjobs: {
+    category: 'workloads',
+    singular: 'ScaledJob',
+    pluralLabel: 'ScaledJobs'
+  },
+  triggerauthentications: {
+    category: 'workloads',
+    singular: 'TriggerAuthentication',
+    pluralLabel: 'TriggerAuthentications'
+  },
+  clustertriggerauthentications: {
+    category: 'workloads',
+    singular: 'ClusterTriggerAuthentication',
+    pluralLabel: 'ClusterTriggerAuthentications',
+    clusterScoped: true
+  },
+  canaries: {
+    category: 'workloads',
+    singular: 'Canary',
+    pluralLabel: 'Canaries'
+  },
+  metrictemplates: {
+    category: 'workloads',
+    singular: 'MetricTemplate',
+    pluralLabel: 'MetricTemplates'
+  },
+  workflows: {
+    category: 'workloads',
+    singular: 'Workflow',
+    pluralLabel: 'Workflows'
+  },
+  cronworkflows: {
+    category: 'workloads',
+    singular: 'CronWorkflow',
+    pluralLabel: 'CronWorkflows'
+  },
+  workflowtemplates: {
+    category: 'workloads',
+    singular: 'WorkflowTemplate',
+    pluralLabel: 'WorkflowTemplates'
+  },
+  clusterworkflowtemplates: {
+    category: 'workloads',
+    singular: 'ClusterWorkflowTemplate',
+    pluralLabel: 'ClusterWorkflowTemplates',
+    clusterScoped: true
+  },
   services: {
     category: 'network',
     singular: 'Service',
