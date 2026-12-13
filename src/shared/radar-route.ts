@@ -1262,6 +1262,7 @@ export function parseRadarRoute(rawUrlOrPath: string, pageTitle?: string): Parse
     .map(safeDecode)
 
   const queryNamespaces = extractNamespaces(parsed.searchParams)
+  const apiGroup = parsed.searchParams.get('apiGroup') || parsed.searchParams.get('group')
   const root = (segments[0] || '').toLowerCase()
 
   // 1. Overview / Home
