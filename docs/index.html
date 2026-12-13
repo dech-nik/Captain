@@ -526,6 +526,146 @@ chmod +x Captain-1.2.0.AppImage
           </div>
         </section>
 
+        <!-- Teleport sign-in -->
+        <section id="teleport" class="doc-section">
+          <div class="section-head">
+            <span class="section-icon is-violet" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4" />
+              </svg>
+            </span>
+            <h2 data-i18n="teleport.title">Teleport sign-in</h2>
+            <a href="#teleport" class="anchor-link" onclick="copyAnchor(event, 'teleport')" aria-label="Copy link to Teleport sign-in">#</a>
+          </div>
+
+          <p data-i18n="teleport.intro">
+            Captain drives your installed tsh CLI inside an integrated overlay whenever Teleport authentication is required — no browser popups and no Teleport Connect.
+          </p>
+          <ul class="doc-list">
+            <li data-i18n-html="teleport.mfa">
+              <strong>Second factors</strong> — Supports hardware security keys (YubiKey / FIDO2 with PIN), platform passkeys / Touch ID, authenticator codes (TOTP), or automatic cluster defaults.
+            </li>
+            <li data-i18n-html="teleport.identity">
+              <strong>Saved identity</strong> — Configure a default Teleport proxy, username, and preferred MFA method under <strong>Settings → Teleport &amp; identity</strong> to avoid falling back to your local OS user.
+            </li>
+            <li data-i18n-html="teleport.sync">
+              <strong>Automatic cluster sync</strong> — Runs <code>tsh kube login --all</code> after sign-in so every permitted Kubernetes context becomes available immediately.
+            </li>
+            <li data-i18n-html="teleport.console">
+              <strong>Diagnostic console</strong> — Toggle the embedded interactive <code>tsh</code> terminal directly inside the sign-in screen to inspect raw CLI output.
+            </li>
+          </ul>
+        </section>
+
+        <!-- View palettes (with compact interactive Captain 5-slot preview) -->
+        <section id="palettes" class="doc-section">
+          <div class="section-head">
+            <span class="section-icon is-sky" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+            </span>
+            <h2 data-i18n="palettes.title">View palettes</h2>
+            <a href="#palettes" class="anchor-link" onclick="copyAnchor(event, 'palettes')" aria-label="Copy link to View palettes">#</a>
+          </div>
+
+          <p data-i18n-html="palettes.intro">
+            Press <kbd>Cmd/Ctrl</kbd> + <kbd>P</kbd> to open Captain's horizontal five-slot palette over a subtly blurred Radar workspace. Try switching palettes or clicking a slot below:
+          </p>
+
+          <!-- Interactive 5-Slot Palette Preview -->
+          <div class="palette-demo" aria-label="Interactive five-slot palette preview">
+            <div class="palette-demo-bar">
+              <div class="palette-demo-switcher" role="tablist" aria-label="Demo palettes">
+                <button type="button" id="pal-btn-prod" class="palette-pill-btn is-active" onclick="selectDemoPalette('prod')">Production</button>
+                <button type="button" id="pal-btn-incident" class="palette-pill-btn" onclick="selectDemoPalette('incident')">Incident</button>
+              </div>
+              <div class="palette-demo-meta">
+                <span class="palette-live-pill">
+                  <span class="live-dot" aria-hidden="true"></span>
+                  <span id="palette-live-label">eu-prod › payments › Workloads</span>
+                </span>
+                <button type="button" id="palette-lock-btn" class="palette-lock-btn" onclick="toggleDemoLock()" aria-pressed="false">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 9.9-1" />
+                  </svg>
+                  <span id="palette-lock-label" data-i18n="palettes.demo_unlocked">Unlocked</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="palette-demo-grid" class="palette-grid"></div>
+          </div>
+
+          <ul class="doc-list">
+            <li data-i18n-html="palettes.slots">
+              <strong>Five views per palette</strong> — Each card encodes the hierarchy <code>Cluster → Namespace → View</code> and is reachable instantly via <kbd>Alt</kbd> + <kbd>1–5</kbd>.
+            </li>
+            <li data-i18n-html="palettes.drag">
+              <strong>Drag and drop</strong> — Drag a saved card onto the live view (highlights green) to open it in place, or onto the bin (highlights red) to remove it.
+            </li>
+            <li data-i18n-html="palettes.multiple">
+              <strong>Named &amp; lockable</strong> — Switch palettes with <kbd>←</kbd> / <kbd>→</kbd> and lock curated sets against accidental changes.
+            </li>
+          </ul>
+        </section>
+
+        <!-- Keyboard shortcuts -->
+        <section id="shortcuts" class="doc-section">
+          <div class="section-head">
+            <span class="section-icon is-slate" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" /><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10" />
+              </svg>
+            </span>
+            <h2 data-i18n="shortcuts.title">Keyboard shortcuts</h2>
+            <a href="#shortcuts" class="anchor-link" onclick="copyAnchor(event, 'shortcuts')" aria-label="Copy link to Keyboard shortcuts">#</a>
+          </div>
+
+          <p data-i18n-html="shortcuts.intro">
+            All bindings can be recorded under <strong>Settings → Controls</strong>. Captain warns if a shortcut conflicts with Radar's reserved keys (<code>Cmd/Ctrl+K</code>, <code>Ctrl+Shift+D</code>).
+          </p>
+
+          <div class="table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th data-i18n="shortcuts.col_action">Action</th>
+                  <th data-i18n="shortcuts.col_default">Default</th>
+                  <th data-i18n="shortcuts.col_desc">Description</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-i18n="shortcuts.palette_name">View palettes</td>
+                  <td><span class="kbd-group"><kbd>Cmd/Ctrl</kbd><kbd>P</kbd></span></td>
+                  <td data-i18n="shortcuts.palette_desc">Show or hide the horizontal five-slot palette</td>
+                </tr>
+                <tr>
+                  <td data-i18n="shortcuts.slot_name">Palette slots</td>
+                  <td><span class="kbd-group"><kbd>Alt</kbd><kbd>1–5</kbd></span></td>
+                  <td data-i18n="shortcuts.slot_desc">Jump directly to slot 1–5 of the active palette</td>
+                </tr>
+                <tr>
+                  <td data-i18n="shortcuts.settings_name">Captain settings</td>
+                  <td><span class="kbd-group"><kbd>Cmd/Ctrl</kbd><kbd>,</kbd></span></td>
+                  <td data-i18n="shortcuts.settings_desc">Open or close settings (language, tools, palettes, shortcuts)</td>
+                </tr>
+                <tr>
+                  <td data-i18n="shortcuts.login_name">Teleport sign-in</td>
+                  <td><span class="kbd-group"><kbd>Cmd/Ctrl</kbd><kbd>Shift</kbd><kbd>L</kbd></span></td>
+                  <td data-i18n="shortcuts.login_desc">Start a new Teleport authentication session</td>
+                </tr>
+                <tr>
+                  <td data-i18n="shortcuts.reconnect_name">Refresh cluster</td>
+                  <td><span class="kbd-group"><kbd>Cmd/Ctrl</kbd><kbd>Shift</kbd><kbd>R</kbd></span></td>
+                  <td data-i18n="shortcuts.reconnect_desc">Reload kubeconfig and reconnect the active context</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
       </main>
 
     </div>
