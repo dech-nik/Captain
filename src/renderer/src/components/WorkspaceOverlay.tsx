@@ -295,7 +295,9 @@ export const WorkspaceOverlay: React.FC<WorkspaceOverlayProps> = ({ workspace })
 
   return (
     <div
-      className="overlay-backdrop overlay-backdrop-glass palette-stage"
+      className={`overlay-backdrop overlay-backdrop-glass palette-stage ${
+        isDraggingSlot ? 'is-slot-drag' : ''
+      }`}
       onMouseDown={handleBackdropMouseDown}
     >
       <div className="palette-stack" onMouseDown={(e) => e.stopPropagation()}>
@@ -487,15 +489,18 @@ export const WorkspaceOverlay: React.FC<WorkspaceOverlayProps> = ({ workspace })
           </div>
         </div>
 
-        {/* 3. Icon-only Trash Bin underneath the palette */}
-        <div
-          data-drop-zone="trash"
-          className={`palette-bin-well ${trashActive ? 'is-active' : ''} ${
-            isDraggingSlot && !activePalette.locked ? 'is-ready' : ''
-          } ${activePalette.locked ? 'is-locked' : ''}`}
-          aria-label={t('trash')}
-        >
-          <TrashBinIcon size={16} />
+        {/* 3. Icon-only trash bin. The hit target is the same size as the current view, but stays invisible. */}
+        <div className="palette-bin-anchor">
+          <div className="palette-bin-hit" data-drop-zone="trash" aria-hidden="true" />
+          <div
+            data-drop-zone="trash"
+            className={`palette-bin-well ${trashActive ? 'is-active' : ''} ${
+              isDraggingSlot && !activePalette.locked ? 'is-ready' : ''
+            } ${activePalette.locked ? 'is-locked' : ''}`}
+            aria-label={t('trash')}
+          >
+            <TrashBinIcon size={16} />
+          </div>
         </div>
       </div>
 
